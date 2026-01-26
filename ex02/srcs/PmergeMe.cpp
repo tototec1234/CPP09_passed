@@ -6,7 +6,7 @@
 /*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/26 22:18:48 by toruinoue        ###   ########.fr       */
+/*   Updated: 2026/01/26 22:45:14 by toruinoue        ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,7 +72,7 @@ void PmergeMe::parseArguments(char **av)
 	}
 
 	if (!validateInput(args_string))
-		throw std::invalid_argument("Error");
+		throw std::invalid_argument("Error: validateInput failed");
 
 	std::istringstream string_stream(args_string);
 	std::string token;
@@ -90,17 +90,17 @@ void PmergeMe::parseArguments(char **av)
 		// validateInputで既に検証済みだが、トークンレベルでの再検証により
 		// コードの意図を明確にし、将来の実装変更に対する安全性を向上
 		if (token[0] == '-' || token.find_first_not_of("0123456789") != std::string::npos)
-			throw std::invalid_argument("Error");
+			throw std::invalid_argument("Error: invalid token format");
 		
 		// longに変換して範囲チェック（オーバーフロー検出のため、C++98互換）
 		std::istringstream token_stream(token);
 		long long_value;
 		if (!(token_stream >> long_value) || token_stream.peek() != EOF)
-			throw std::invalid_argument("Error");
+			throw std::invalid_argument("Error: token conversion failed");
 		
 		// 正の整数かつINT_MAX以下の範囲チェック
 		if (long_value < 0 || long_value > INT_MAX)
-			throw std::invalid_argument("Error");
+			throw std::invalid_argument("Error: value out of range");
 		
 		value = static_cast<int>(long_value);
 		_containerVector.push_back(value);
@@ -114,7 +114,7 @@ void PmergeMe::parseArguments(char **av)
 	//    sorted_clone.size() - 1 は非常に大きな値（オーバーフロー）となり、
 	//    次のforループで予期しない動作を引き起こす可能性がある
 	if (_containerVector.empty())
-		throw std::invalid_argument("Error");
+		throw std::invalid_argument("Error: empty container");
 	
 	// 重複チェック
 	std::vector<int> sorted_clone = _containerVector;
@@ -122,7 +122,7 @@ void PmergeMe::parseArguments(char **av)
 	for (size_t i = 0; i < sorted_clone.size() - 1; ++i)
 	{
 		if (sorted_clone[i] == sorted_clone[i+1])
-			throw std::invalid_argument("Error");
+			throw std::invalid_argument("Error: duplicate value found");
 	}
 }
 
@@ -345,6 +345,7 @@ void PmergeMe::fordJohnsonSortVector(std::vector<int>& vec){
 	std::vector<size_t> insertion_order;
 
 	// デバッグ表示：Jacobsthal数列（色付き）
+	/*
 	std::cout << "\033[1;36m\n=== Jacobsthal Sequence Debug ===\033[0m" << std::endl;
 	std::cout << "\033[1;33mpending_elements.size(): \033[0m" << "\033[1;32m" << pending_elements.size() << "\033[0m" << std::endl;
 	std::cout << "\033[1;33mjacob_seq: \033[0m";
@@ -356,6 +357,8 @@ void PmergeMe::fordJohnsonSortVector(std::vector<int>& vec){
 			std::cout << " ";
 	}
 	std::cout << std::endl;
+	*/
+	
 	// std::cout << "insertion_order: ";
 	// for (size_t i = 0; i < insertion_order.size(); ++i)
 	//     std::cout << insertion_order[i] << " ";
@@ -569,28 +572,6 @@ void PmergeMe::sort_Deque(){
 	fordJohnsonSortDeque(_containerDeque);
 	_endTimeDeque = std::clock();
 }
-
-// 個別実装版（コメントアウト：テンプレート版を使用）
-// void PmergeMe::printContainer_Vector() const{
-// 	for (std::vector<int>::const_iterator it = _containerVector.begin(); it != _containerVector.end(); ++it)
-// 		std::cout << *it << " ";
-// }
-//
-// void PmergeMe::printContainer_Deque() const{
-// 	for (std::deque<int>::const_iterator it = _containerDeque.begin(); it != _containerDeque.end(); ++it)
-// 		std::cout << *it << " ";
-// }
-
-// ラッパーメソッド（コメントアウト：テンプレート版を直接使用）
-// void PmergeMe::printContainer_Vector() const
-// {
-// 	printContainer(_containerVector);
-// }
-//
-// void PmergeMe::printContainer_Deque() const
-// {
-// 	printContainer(_containerDeque);
-// }
 
 // アクセサメソッド（テンプレート版を使用するため）
 const std::vector<int>& PmergeMe::getContainerVector() const{

@@ -66,14 +66,6 @@ public:
 	// また、出力メソッドは順次アクセスのみでコンテナの特性を活用する必要がないため、
 	// テンプレート化によりコードの重複を避け、保守性を向上させる
 	
-	// 個別実装版（コメントアウト：テンプレート版を使用）
-	// void printTime_Vector() const;
-	// void printTime_Deque() const;
-	// void printContainer_Vector() const;
-	// void printContainer_Deque() const;
-	// void printComparisonCount_Vector() const;
-	// void printComparisonCount_Deque() const;
-	
 	// テンプレート版
 	template<typename Container>
 	void printContainer(const Container& container) const;
@@ -81,10 +73,6 @@ public:
 	// コンテナへのアクセス（テンプレート版を使用するため）
 	const std::vector<int>& getContainerVector() const;
 	const std::deque<int>& getContainerDeque() const;
-	
-	// ラッパーメソッド（コメントアウト：テンプレート版を直接使用）
-	// void printContainer_Vector() const;
-	// void printContainer_Deque() const;
 	
 	void printTime_Vector() const;
 	void printTime_Deque() const;
