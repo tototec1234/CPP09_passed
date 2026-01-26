@@ -1,7 +1,18 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   BitcoinExchange.cpp                                :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
+/*   Updated: 2026/01/26 19:05:49 by toruinoue        ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "includes/BitcoinExchange.hpp"
 #include <cctype>
 
-/* ************************************************************************** */
 BitcoinExchange::BitcoinExchange(){}
 
 BitcoinExchange::~BitcoinExchange(){}
@@ -146,7 +157,7 @@ void BitcoinExchange::lookupAndPrint(const std::string& date, double value) cons
 	}
 
 	std::map<std::string, double>::const_iterator it = this->_coinsData.lower_bound(date);
-	if (it == this->_CoinsData.begin())	{
+	if (it == this->_coinsData.begin())	{
 		std::cout << date << " => " << value << " = " << (value * it->second) << std::endl;
 	} else {
 		--it;

@@ -44,7 +44,7 @@ class BitcoinExchange {
 #### ex00_a
 ```cpp
 class BitcoinExchange {
-    std::map<std::string, float> _CoinsData;
+    std::map<std::string, float> _coinsData;
     // メソッド名がより明確
 }
 ```
@@ -217,11 +217,11 @@ void BitcoinExchange::findCalc(std::string date, float value)
 
 ### 4.2 ex00_a - lower_bound()を使用
 ```cpp
-std::map<std::string, float>::iterator it = this->_CoinsData.lower_bound(Date);
-if (it == this->_CoinsData.begin() && it->first != Date)
+std::map<std::string, float>::iterator it = this->_coinsData.lower_bound(Date);
+if (it == this->_coinsData.begin() && it->first != Date)
     std::cout << "Error: date too old => " << Date << std::endl;
 else {
-    if (it == _CoinsData.end() || it->first != Date)
+    if (it == _coinsData.end() || it->first != Date)
         it--;  // ⚠️ バグ: it == end()の場合、未定義動作
     // 計算
 }
@@ -233,7 +233,7 @@ else {
   - エラーハンドリングが明確
   - **C++98準拠**: `auto`を使用せず、明示的に型を指定
 - **重大な問題点**: 
-  - **バグ**: `it == _CoinsData.end()`の場合、`it--`を実行すると未定義動作
+  - **バグ**: `it == _coinsData.end()`の場合、`it--`を実行すると未定義動作
   - 空のコンテナの場合も考慮が必要
   - 要件では「最も古い日付より前」の場合のエラーメッセージが指定されていない
 
@@ -394,20 +394,20 @@ multimap::iterator BTC::find(const std::string& key)
 - **必須（バグ修正）**: 日付検索ロジックの修正
   ```cpp
   // 修正前（危険）
-  if (it == _CoinsData.end() || it->first != Date)
+  if (it == _coinsData.end() || it->first != Date)
       it--;  // end()の場合、未定義動作
   
   // 修正後
-  if (it == _CoinsData.end()) {
+  if (it == _coinsData.end()) {
       // すべての日付より後ろの場合、最後の日付を使用
-      if (!_CoinsData.empty())
-          it = --_CoinsData.end();
+      if (!_coinsData.empty())
+          it = --_coinsData.end();
       else {
           // データベースが空の場合は既にチェック済み
           return;
       }
   } else if (it->first != Date) {
-      if (it != _CoinsData.begin())
+      if (it != _coinsData.begin())
           --it;
       else {
           // 最も古い日付より前の場合、要件に従って最も古い日付を使用

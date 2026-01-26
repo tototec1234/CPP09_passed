@@ -188,7 +188,7 @@ for Bitcoin exchange rate data when converting from string.
 
 ## 実装における対応
 
-現在の実装では`std::map<std::string, double> _CoinsData;`を使用しており、`strtod()`で文字列から`double`型に変換してデータを格納しているため、これらの精度問題は回避されています。
+現在の実装では`std::map<std::string, double> _coinsData;`を使用しており、`strtod()`で文字列から`double`型に変換してデータを格納しているため、これらの精度問題は回避されています。
 
 ```cpp
 /**
@@ -198,7 +198,7 @@ for Bitcoin exchange rate data when converting from string.
  * We accept that input and compute with double for better precision.
  * The program still only accepts floats or positive integers as input and shows correct results.
  */
-std::map<std::string, double> _CoinsData;
+std::map<std::string, double> _coinsData;
 ```
 
 この実装により、CSVファイルから読み込んだ文字列を`strtod()`で`double`に変換することで、`strtof()`を使用した場合よりも高い精度で値を保持し、計算時の精度も確保されています。
