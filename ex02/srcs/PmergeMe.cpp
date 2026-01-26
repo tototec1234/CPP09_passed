@@ -6,7 +6,7 @@
 /*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/26 23:13:32 by toruinoue        ###   ########.fr       */
+/*   Updated: 2026/01/27 01:45:37 by toruinoue        ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,42 +62,67 @@ PmergeMe::~PmergeMe(){}
 
 
 /* ************************************************************************** */
-// Ford-Johnson Algorithm - Vector
+// Ford-Johnson Algorithm (Merge-Insertion Sort) - Vector
+// TAOCP Vol 3, Section 5.3.1 "Minimum-Comparison Sorting" 準拠
 /* ************************************************************************** */
 void PmergeMe::fordJohnsonSortVector(std::vector<int>& vec){
 	if (vec.size() < 2)
 		return;
-
-	// ステップ1: ペアリングとペア内ソート
+	/*
+	以下、TAOCP の　	p185   日本語版p176　で実装（TAOCP Vol 3, Section 5.3.1準拠）
+	 https://seriouscomputerist.atariverse.com/media/pdf/book/Art%20of%20Computer%20Programming%20-%20Volume%203%20(Sorting%20&%20Searching).pdf
+	*/
+		
+	/* ステップ1: ペアリングとペア内ソート
+	i) Make pairwise comparisons of  ⌊n/2⌋  disjoint  pairs of elements.
+	  (If n  is  odd, leave  one element  out.) 
+	*/
 	int odd_element = -1;
 	bool has_odd_element = (vec.size() % 2 != 0);
-	std::vector<IntPair> pairs = createPairsAndSortVector(vec, odd_element, has_odd_element);
+	std::vector<IntPair> int_pairs = createPairsAndSortVector(vec, odd_element, has_odd_element);
 
-	// ステップ2: 大きい方の要素を再帰的にソート
-	sortPairsByLargerElementsVector(pairs);
+	/* ステップ2: 大きい方の要素を再帰的にソート
+	ii) the  ⌊n/2⌋  larger numbers,  found  in step  (i),  by merge insertion. 
+	*/
+	sortPairsByLargerElementsVector(int_pairs);
 
-	// ステップ3: メインチェーンと保留要素のリストを作成
+	/* ステップ3: main chain と pend の形成
+	main chain (a₁, a₂, …): 各ペアの大きい方の要素
+	pend (b₁, b₂, …): 各ペアの小さい方の要素
+	iii)Name the elements a₁, a₂, …, a ⌊n/2⌋,  b₁,  b₂,  ... , b ⌊n/2⌋ as  in (7)
+	,where a₁≤ a₂≤ …≤ a ⌊n/2⌋ and bᵢ≤ aᵢ for 1 ≤ i ≤ ⌊n/2⌋;
+
+	*/
+	
+	/*
+	₁
+	*/
 	std::pair<std::vector<int>, std::vector<int> > chain_and_pending = 
-		buildMainChainAndPendingVector(pairs, odd_element, has_odd_element);
-	std::vector<int>& main_chain = chain_and_pending.first;
-	std::vector<int>& pending_elements = chain_and_pending.second;
+		buildMainChainAndPendingVector(int_pairs, odd_element, has_odd_element);
+	std::vector<int>& main_chain = chain_and_pending.first;  // main chain (a₁, a₂, …)
+	std::vector<int>& pending_elements = chain_and_pending.second;  // pend (b₁, b₂, …)
 
-	// ステップ4: 最適な順番での挿入
+	/* ステップ4: pend の挿入（Jacobsthal順、TAOCP準拠）
+    b₁ を先頭に挿入
+
+	call b₁ and the a's the "main chain."
+	*/
 	if (!pending_elements.empty())
 		main_chain.insert(main_chain.begin(), pending_elements[0]);
 
 	std::vector<size_t> a_positions;
-	for (size_t i = 0; i < pairs.size(); ++i)
+	for (size_t i = 0; i < int_pairs.size(); ++i)
 		a_positions.push_back(i + 1);
 
 	std::vector<size_t> insertion_order = generateInsertionOrderVector(pending_elements.size());
-	insertPendingElementsVector(main_chain, pending_elements, insertion_order, a_positions, pairs);
+	insertPendingElementsVector(main_chain, pending_elements, insertion_order, a_positions, int_pairs);
 	
 	vec = main_chain;
 }
 
 /* ************************************************************************** */
-// Ford-Johnson Algorithm - Deque
+// Ford-Johnson Algorithm (Merge-Insertion Sort) - Deque
+// TAOCP Vol 3, Section 5.3.1 "Minimum-Comparison Sorting" 準拠
 /* ************************************************************************** */
 void PmergeMe::fordJohnsonSortDeque(std::deque<int>& deq){
 	if (deq.size() < 2)
@@ -106,27 +131,30 @@ void PmergeMe::fordJohnsonSortDeque(std::deque<int>& deq){
 	// ステップ1: ペアリングとペア内ソート
 	int odd_element = -1;
 	bool has_odd_element = (deq.size() % 2 != 0);
-	std::deque<IntPair> pairs = createPairsAndSortDeque(deq, odd_element, has_odd_element);
+	std::deque<IntPair> int_pairs = createPairsAndSortDeque(deq, odd_element, has_odd_element);
 
 	// ステップ2: 大きい方の要素を再帰的にソート
-	sortPairsByLargerElementsDeque(pairs);
+	sortPairsByLargerElementsDeque(int_pairs);
 
-	// ステップ3: メインチェーンと保留要素のリストを作成
+	// ステップ3: main chain と pend の形成（TAOCP Vol 3, Section 5.3.1準拠）
+	// main chain (a₁, a₂, …): 各ペアの大きい方の要素
+	// pend (b₁, b₂, …): 各ペアの小さい方の要素
 	std::pair<std::deque<int>, std::deque<int> > chain_and_pending = 
-		buildMainChainAndPendingDeque(pairs, odd_element, has_odd_element);
-	std::deque<int>& main_chain = chain_and_pending.first;
-	std::deque<int>& pending_elements = chain_and_pending.second;
+		buildMainChainAndPendingDeque(int_pairs, odd_element, has_odd_element);
+	std::deque<int>& main_chain = chain_and_pending.first;  // main chain (a₁, a₂, …)
+	std::deque<int>& pending_elements = chain_and_pending.second;  // pend (b₁, b₂, …)
 
-	// ステップ4: 最適な順番での挿入
+	// ステップ4: pend の挿入（Jacobsthal順、TAOCP準拠）
+	// b₁ を先頭に挿入
 	if (!pending_elements.empty())
 		main_chain.push_front(pending_elements[0]);
 
 	std::deque<size_t> a_positions;
-	for (size_t i = 0; i < pairs.size(); ++i)
+	for (size_t i = 0; i < int_pairs.size(); ++i)
 		a_positions.push_back(i + 1);
 
 	std::deque<size_t> insertion_order = generateInsertionOrderDeque(pending_elements.size());
-	insertPendingElementsDeque(main_chain, pending_elements, insertion_order, a_positions, pairs);
+	insertPendingElementsDeque(main_chain, pending_elements, insertion_order, a_positions, int_pairs);
 	
 	deq = main_chain;
 }
@@ -136,10 +164,11 @@ void PmergeMe::fordJohnsonSortDeque(std::deque<int>& deq){
 
 /* ************************************************************************** */
 // Ford-Johnson Algorithm - Vector (Helper Methods)
+// TAOCP Vol 3, Section 5.3.1 準拠
 /* ************************************************************************** */
 std::vector<IntPair> PmergeMe::createPairsAndSortVector(std::vector<int>& vec, int& odd_element, bool& has_odd_element)
 {
-	std::vector<IntPair> pairs;
+	std::vector<IntPair> int_pairs;
 	
 	if (has_odd_element)
 	{
@@ -154,64 +183,67 @@ std::vector<IntPair> PmergeMe::createPairsAndSortVector(std::vector<int>& vec, i
 		_comparisonCountVector++;
 		if (vec[i] > vec[i+1])
 		{
-			p.first = vec[i];
-			p.second = vec[i+1];
+			p.a_elements = vec[i];
+			p.b_elements = vec[i+1];
 		}
 		else
 		{
-			p.first = vec[i+1];
-			p.second = vec[i];
+			p.a_elements = vec[i+1];
+			p.b_elements = vec[i];
 		}
-		pairs.push_back(p);
+		int_pairs.push_back(p);
 	}
 	
-	return (pairs);
+	return (int_pairs);
 }
 
-void PmergeMe::sortPairsByLargerElementsVector(std::vector<IntPair>& pairs)
+void PmergeMe::sortPairsByLargerElementsVector(std::vector<IntPair>& int_pairs)
 {
 	std::vector<int> larger_elements;
-	for (size_t i = 0; i < pairs.size(); ++i)
-		larger_elements.push_back(pairs[i].first);
+	for (size_t i = 0; i < int_pairs.size(); ++i)
+		larger_elements.push_back(int_pairs[i].a_elements);
 
 	fordJohnsonSortVector(larger_elements);
 
 	std::vector<IntPair> sorted_pairs;
 	for (size_t i = 0; i < larger_elements.size(); ++i)
 	{
-		for (size_t j = 0; j < pairs.size(); ++j)
+		for (size_t j = 0; j < int_pairs.size(); ++j)
 		{
-			if (pairs[j].first == larger_elements[i])
+			if (int_pairs[j].a_elements == larger_elements[i])
 			{
-				sorted_pairs.push_back(pairs[j]);
-				pairs[j].first = -1;
+				sorted_pairs.push_back(int_pairs[j]);
+				int_pairs[j].a_elements = -1;
 				break;
 			}
 		}
 	}
-	pairs = sorted_pairs;
+	int_pairs = sorted_pairs;
 }
 
+// main chain (a₁, a₂, …) と pend (b₁, b₂, …) の形成（TAOCP準拠）
 std::pair<std::vector<int>, std::vector<int> > PmergeMe::buildMainChainAndPendingVector(
-	const std::vector<IntPair>& pairs, int odd_element, bool has_odd_element)
+	const std::vector<IntPair>& int_pairs, int odd_element, bool has_odd_element)
 {
-	std::vector<int> main_chain;
-	std::vector<int> pending_elements;
-	main_chain.reserve(pairs.size() * 2 + 1);
-	pending_elements.reserve(pairs.size() + 1);
+	std::vector<int> main_chain;  // main chain (a₁, a₂, …)
+	std::vector<int> pending_elements;  // pend (b₁, b₂, …)
+	main_chain.reserve(int_pairs.size() * 2 + 1);
+	pending_elements.reserve(int_pairs.size() + 1);
 
-	for (size_t i = 0; i < pairs.size(); ++i)
+	for (size_t i = 0; i < int_pairs.size(); ++i)
 	{
-		main_chain.push_back(pairs[i].first);
-		pending_elements.push_back(pairs[i].second);
+		main_chain.push_back(int_pairs[i].a_elements);  // aᵢ
+		pending_elements.push_back(int_pairs[i].b_elements);  // bᵢ
 	}
 	
 	if (has_odd_element)
-		pending_elements.push_back(odd_element);
+		pending_elements.push_back(odd_element);  // 奇数要素をpendに追加
 	
 	return (std::make_pair(main_chain, pending_elements));
 }
 
+// pend の挿入順序を生成（Jacobsthal順、TAOCP準拠）
+// 代表的な挿入順: b₁, b₃, b₂, b₅, b₄, b₁₁, b₁₀, b₉, b₈, b₇, b₆, …
 std::vector<size_t> PmergeMe::generateInsertionOrderVector(size_t pending_size)
 {
 	std::vector<int> jacob_seq = generateJacobsthalSequenceVector(pending_size);
@@ -225,6 +257,7 @@ std::vector<size_t> PmergeMe::generateInsertionOrderVector(size_t pending_size)
 		if (end > static_cast<int>(pending_size))
 			end = pending_size;
 		
+		// Jacobsthal順で降順に追加（例: b₅, b₄, b₃, b₂）
 		for (int i = end; i > start; --i)
 			insertion_order.push_back(i - 1);
 	}
@@ -234,7 +267,7 @@ std::vector<size_t> PmergeMe::generateInsertionOrderVector(size_t pending_size)
 		int last_jacob = jacob_seq.back();
 		if (last_jacob < static_cast<int>(pending_size))
 		{
-			// 降順で追加（10, 9, 8, 7, 6, 5 ...の順番）
+			// 残りのpendを降順で追加（例: b₁₀, b₉, b₈, b₇, b₆）
 			for (int i = static_cast<int>(pending_size) - 1; i >= last_jacob; --i)
 				insertion_order.push_back(i);
 		}
@@ -243,26 +276,29 @@ std::vector<size_t> PmergeMe::generateInsertionOrderVector(size_t pending_size)
 	return (insertion_order);
 }
 
+// pend (b₁, b₂, …) を main chain に二分探索で挿入（TAOCP準拠）
+// 各 bᵢ は対応する aᵢ の位置を上限として二分探索を行う
 void PmergeMe::insertPendingElementsVector(
 	std::vector<int>& main_chain,
 	const std::vector<int>& pending_elements,
 	const std::vector<size_t>& insertion_order,
 	std::vector<size_t>& a_positions,
-	const std::vector<IntPair>& pairs)
+	const std::vector<IntPair>& int_pairs)
 {
-	(void)pairs; // 将来の拡張のために保持（現在は未使用）
+	(void)int_pairs; // 将来の拡張のために保持（現在は未使用）
 	for (size_t idx = 0; idx < insertion_order.size(); ++idx)
 	{
-		size_t b_index = insertion_order[idx];
+		size_t b_index = insertion_order[idx];  // bᵢ のインデックス
 		if (b_index == 0)
-			continue;
+			continue;  // b₁ は既に先頭に挿入済み
 		
-		int value_to_insert = pending_elements[b_index];
-		size_t upper_bound_pos = a_positions[b_index - 1];
+		int value_to_insert = pending_elements[b_index];  // bᵢ の値
+		size_t upper_bound_pos = a_positions[b_index - 1];  // aᵢ の位置（上限）
 		size_t insert_index = binarySearchInsertionPointVector(main_chain, value_to_insert, upper_bound_pos + 1);
 		
 		main_chain.insert(main_chain.begin() + insert_index, value_to_insert);
 		
+		// a_positions を更新（挿入位置以降のインデックスをシフト）
 		for (size_t i = 0; i < a_positions.size(); ++i)
 		{
 			if (a_positions[i] >= insert_index)
@@ -294,10 +330,11 @@ size_t PmergeMe::binarySearchInsertionPointVector(const std::vector<int>& vec, i
 
 /* ************************************************************************** */
 // Ford-Johnson Algorithm - Deque (Helper Methods)
+// TAOCP Vol 3, Section 5.3.1 準拠
 /* ************************************************************************** */
 std::deque<IntPair> PmergeMe::createPairsAndSortDeque(std::deque<int>& deq, int& odd_element, bool& has_odd_element)
 {
-	std::deque<IntPair> pairs;
+	std::deque<IntPair> int_pairs;
 	
 	if (has_odd_element)
 	{
@@ -312,65 +349,68 @@ std::deque<IntPair> PmergeMe::createPairsAndSortDeque(std::deque<int>& deq, int&
 		_comparisonCountDeque++;
 		if (deq[i] > deq[i+1])
 		{
-			p.first = deq[i];
-			p.second = deq[i+1];
+			p.a_elements = deq[i];
+			p.b_elements = deq[i+1];
 		}
 		else
 		{
-			p.first = deq[i+1];
-			p.second = deq[i];
+			p.a_elements = deq[i+1];
+			p.b_elements = deq[i];
 		}
-		pairs.push_back(p);
+		int_pairs.push_back(p);
 	}
 	
-	return (pairs);
+	return (int_pairs);
 }
 
-void PmergeMe::sortPairsByLargerElementsDeque(std::deque<IntPair>& pairs)
+void PmergeMe::sortPairsByLargerElementsDeque(std::deque<IntPair>& int_pairs)
 {
 	std::deque<int> larger_elements;
-	for (size_t i = 0; i < pairs.size(); ++i)
-		larger_elements.push_back(pairs[i].first);
+	for (size_t i = 0; i < int_pairs.size(); ++i)
+		larger_elements.push_back(int_pairs[i].a_elements);
 
 	fordJohnsonSortDeque(larger_elements);
 
 	std::deque<IntPair> sorted_pairs;
 	for (size_t i = 0; i < larger_elements.size(); ++i)
 	{
-		for (size_t j = 0; j < pairs.size(); ++j)
+		for (size_t j = 0; j < int_pairs.size(); ++j)
 		{
-			if (pairs[j].first == larger_elements[i])
+			if (int_pairs[j].a_elements == larger_elements[i])
 			{
-				sorted_pairs.push_back(pairs[j]);
-				pairs[j].first = -1;
+				sorted_pairs.push_back(int_pairs[j]);
+				int_pairs[j].a_elements = -1;
 				break;
 			}
 		}
 	}
-	pairs = sorted_pairs;
+	int_pairs = sorted_pairs;
 }
 
+// main chain (a₁, a₂, …) と pend (b₁, b₂, …) の形成（TAOCP準拠）
 std::pair<std::deque<int>, std::deque<int> > PmergeMe::buildMainChainAndPendingDeque(
-	const std::deque<IntPair>& pairs, int odd_element, bool has_odd_element)
+	const std::deque<IntPair>& int_pairs, int odd_element, bool has_odd_element)
 {
-	std::deque<int> main_chain;
-	std::deque<int> pending_elements;
+	std::deque<int> main_chain;  // main chain (a₁, a₂, …)
+	std::deque<int> pending_elements;  // pend (b₁, b₂, …)
 
-	for (size_t i = 0; i < pairs.size(); ++i)
+	for (size_t i = 0; i < int_pairs.size(); ++i)
 	{
-		main_chain.push_back(pairs[i].first);
-		pending_elements.push_back(pairs[i].second);
+		main_chain.push_back(int_pairs[i].a_elements);  // aᵢ
+		pending_elements.push_back(int_pairs[i].b_elements);  // bᵢ
 	}
 	
 	if (has_odd_element)
-		pending_elements.push_back(odd_element);
+		pending_elements.push_back(odd_element);  // 奇数要素をpendに追加
 	
 	return (std::make_pair(main_chain, pending_elements));
 }
 
+// pend の挿入順序を生成（Jacobsthal順、TAOCP準拠）
+// 代表的な挿入順: b₁, b₃, b₂, b₅, b₄, b₁₁, b₁₀, b₉, b₈, b₇, b₆, …
+// 注意: Vector版の関数を使用（理由は上記のコメントを参照）
 std::deque<size_t> PmergeMe::generateInsertionOrderDeque(size_t pending_size)
 {
-	// Vector版の関数を使用（理由は上記のコメントを参照）
 	std::vector<int> jacob_seq = generateJacobsthalSequenceVector(pending_size);
 	std::deque<size_t> insertion_order;
 
@@ -382,6 +422,7 @@ std::deque<size_t> PmergeMe::generateInsertionOrderDeque(size_t pending_size)
 		if (end > static_cast<int>(pending_size))
 			end = pending_size;
 		
+		// Jacobsthal順で降順に追加（例: b₅, b₄, b₃, b₂）
 		for (int i = end; i > start; --i)
 			insertion_order.push_back(i - 1);
 	}
@@ -391,7 +432,7 @@ std::deque<size_t> PmergeMe::generateInsertionOrderDeque(size_t pending_size)
 		int last_jacob = jacob_seq.back();
 		if (last_jacob < static_cast<int>(pending_size))
 		{
-			// 降順で追加（10, 9, 8, 7, 6, 5 ...の順番）
+			// 残りのpendを降順で追加（例: b₁₀, b₉, b₈, b₇, b₆）
 			for (int i = static_cast<int>(pending_size) - 1; i >= last_jacob; --i)
 				insertion_order.push_back(i);
 		}
@@ -400,27 +441,30 @@ std::deque<size_t> PmergeMe::generateInsertionOrderDeque(size_t pending_size)
 	return (insertion_order);
 }
 
+// pend (b₁, b₂, …) を main chain に二分探索で挿入（TAOCP準拠）
+// 各 bᵢ は対応する aᵢ の位置を上限として二分探索を行う
 void PmergeMe::insertPendingElementsDeque(
 	std::deque<int>& main_chain,
 	const std::deque<int>& pending_elements,
 	const std::deque<size_t>& insertion_order,
 	std::deque<size_t>& a_positions,
-	const std::deque<IntPair>& pairs)
+	const std::deque<IntPair>& int_pairs)
 {
-	(void)pairs; // 将来の拡張のために保持（現在は未使用）
+	(void)int_pairs; // 将来の拡張のために保持（現在は未使用）
 	for (size_t idx = 0; idx < insertion_order.size(); ++idx)
 	{
-		size_t b_index = insertion_order[idx];
+		size_t b_index = insertion_order[idx];  // bᵢ のインデックス
 		
 		if (b_index == 0)
-			continue;
+			continue;  // b₁ は既に先頭に挿入済み
 		
-		int value_to_insert = pending_elements[b_index];
-		size_t upper_bound_pos = a_positions[b_index - 1];
+		int value_to_insert = pending_elements[b_index];  // bᵢ の値
+		size_t upper_bound_pos = a_positions[b_index - 1];  // aᵢ の位置（上限）
 		size_t insert_index = binarySearchInsertionPointDeque(main_chain, value_to_insert, upper_bound_pos + 1);
 		
 		main_chain.insert(main_chain.begin() + insert_index, value_to_insert);
 		
+		// a_positions を更新（挿入位置以降のインデックスをシフト）
 		for (size_t i = 0; i < a_positions.size(); ++i)
 		{
 			if (a_positions[i] >= insert_index)

@@ -3,24 +3,31 @@ NAME =   PmergeMe
 CXX = c++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -pedantic -MMD -MP -Iincludes
 
-SRCS = srcs/main.cpp \
-	srcs/PmergeMe.cpp
+SRCDIR = srcs
+OBJDIR = objs
+INCDIR = includes
 
-OBJS = $(SRCS:srcs/%.cpp=%.o)
-DEPS = $(SRCS:srcs/%.cpp=%.d)
+SRCS = $(SRCDIR)/main.cpp \
+	$(SRCDIR)/PmergeMe.cpp
+
+OBJS = $(SRCS:$(SRCDIR)/%.cpp=$(OBJDIR)/%.o)
+DEPS = $(SRCS:$(SRCDIR)/%.cpp=$(OBJDIR)/%.d)
 
 all: $(NAME)
 
 $(NAME): $(OBJS)
 	$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
 
-%.o: srcs/%.cpp
+$(OBJDIR)/%.o: $(SRCDIR)/%.cpp | $(OBJDIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(OBJDIR):
+	mkdir -p $(OBJDIR)
 
 -include $(DEPS)
 
 clean:
-	rm -f $(OBJS) $(DEPS)
+	rm -rf $(OBJDIR)
 
 fclean: clean
 	rm -f $(NAME)

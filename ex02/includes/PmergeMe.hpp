@@ -23,8 +23,8 @@
 #include <iterator>
 
 struct IntPair{
-	int first;
-	int second;
+	int a_elements;  // main chain (a₁, a₂, …): 各ペアの大きい方の要素
+	int b_elements;  // pend (b₁, b₂, …): 各ペアの小さい方の要素
 };
 
 class PmergeMe {
@@ -80,16 +80,16 @@ private:
 	
 	// Vector用ヘルパーメソッド（Ford-Johnsonアルゴリズムの各ステップ）
 	std::vector<IntPair> createPairsAndSortVector(std::vector<int>& vec, int& odd_element, bool& has_odd_element);
-	void sortPairsByLargerElementsVector(std::vector<IntPair>& pairs);
+	void sortPairsByLargerElementsVector(std::vector<IntPair>& int_pairs);
 	std::pair<std::vector<int>, std::vector<int> > buildMainChainAndPendingVector(
-		const std::vector<IntPair>& pairs, int odd_element, bool has_odd_element);
+		const std::vector<IntPair>& int_pairs, int odd_element, bool has_odd_element);
 	std::vector<size_t> generateInsertionOrderVector(size_t pending_size);
 	void insertPendingElementsVector(
 		std::vector<int>& main_chain,
 		const std::vector<int>& pending_elements,
 		const std::vector<size_t>& insertion_order,
 		std::vector<size_t>& a_positions,
-		const std::vector<IntPair>& pairs);
+		const std::vector<IntPair>& int_pairs);
 
 	// Deque用
 	void fordJohnsonSortDeque(std::deque<int>& deq);
@@ -97,16 +97,16 @@ private:
 	
 	// Deque用ヘルパーメソッド（Ford-Johnsonアルゴリズムの各ステップ）
 	std::deque<IntPair> createPairsAndSortDeque(std::deque<int>& deq, int& odd_element, bool& has_odd_element);
-	void sortPairsByLargerElementsDeque(std::deque<IntPair>& pairs);
+	void sortPairsByLargerElementsDeque(std::deque<IntPair>& int_pairs);
 	std::pair<std::deque<int>, std::deque<int> > buildMainChainAndPendingDeque(
-		const std::deque<IntPair>& pairs, int odd_element, bool has_odd_element);
+		const std::deque<IntPair>& int_pairs, int odd_element, bool has_odd_element);
 	std::deque<size_t> generateInsertionOrderDeque(size_t pending_size);
 	void insertPendingElementsDeque(
 		std::deque<int>& main_chain,
 		const std::deque<int>& pending_elements,
 		const std::deque<size_t>& insertion_order,
 		std::deque<size_t>& a_positions,
-		const std::deque<IntPair>& pairs);
+		const std::deque<IntPair>& int_pairs);
 
 	// プライベートメソッド（引数解析関連：コンストラクタでのみ使用）
 	void parseArguments(char **av);
