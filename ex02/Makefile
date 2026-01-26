@@ -1,7 +1,7 @@
 NAME =   PmergeMe
 
 CXX = c++
-CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -pedantic -MMD -MP -I
+CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -pedantic -MMD -MP -Iincludes
 
 SRCS = srcs/main.cpp \
 	srcs/PmergeMe.cpp
