@@ -1,19 +1,19 @@
 NAME = btc
 CXX = c++
-CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -pedantic -MMD -MP
+CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -pedantic -MMD -MP -I.
 
-SRCS = main.cpp \
-	BitcoinExchange.cpp
+SRCS = srcs/main.cpp \
+	srcs/BitcoinExchange.cpp
 
-OBJS = $(SRCS:.cpp=.o)
-DEPS = $(SRCS:.cpp=.d)
+OBJS = $(SRCS:srcs/%.cpp=%.o)
+DEPS = $(SRCS:srcs/%.cpp=%.d)
 
 all: $(NAME)
 
 $(NAME): $(OBJS)
 	$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
 
-%.o: %.cpp
+%.o: srcs/%.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 -include $(DEPS)

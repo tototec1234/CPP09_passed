@@ -33,19 +33,20 @@ class BitcoinExchange
 		 * We accept that input and compute with double for better precision.
 		 * The program still only accepts floats or positive integers as input and shows correct results.
 		 */
-		std::map<std::string, double> _CoinsData;
+		std::map<std::string, double> _coinsData;
+
+		bool isValidDate(const std::string& date) const;
+		bool isValidValue(const std::string& value) const;
+		void lookupAndPrint(const std::string& date, double value) const;
+
 	public:
 		BitcoinExchange();
 		BitcoinExchange(const BitcoinExchange &other);
 		BitcoinExchange &operator=(const BitcoinExchange &other);
 		~BitcoinExchange();
 		
-		void LoadDataCsv(const std::string& filename);
-
-		void readParse(const char* path);
-		bool isValidDate(const std::string& date);
-		bool isValidValue(const std::string& value);
-		void LookupAndPrint(const std::string& date, double value);
+		void loadDataCsv(const std::string& filename);
+		void processInputFile(const char* path);
 };
 
 
