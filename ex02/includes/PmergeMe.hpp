@@ -28,27 +28,6 @@ struct IntPair{
 };
 
 class PmergeMe {
-private:
-	std::vector<int> _containerVector;
-	std::deque<int> _containerDeque;
-	
-	clock_t _startTimeVector;
-	clock_t _endTimeVector;
-	clock_t _startTimeDeque;
-	clock_t _endTimeDeque;
-	
-	size_t _comparisonCountVector;
-	size_t _comparisonCountDeque;
-
-	static std::vector<int> generateJacobsthalSequenceVector(int n);
-	// Vector用
-	void fordJohnsonSortVector(std::vector<int>& vec);
-	size_t binarySearchInsertionPointVector(const std::vector<int>& vec, int value, size_t end_pos);
-
-	// Deque用
-	void fordJohnsonSortDeque(std::deque<int>& deq);
-	size_t binarySearchInsertionPointDeque(const std::deque<int>& deq, int value, size_t end_pos);
-
 public:
 	PmergeMe();
 	PmergeMe(char **av);
@@ -80,8 +59,58 @@ public:
 	void printComparisonCount_Deque() const;
 
 private:
+	// メンバー変数
+	std::vector<int> _containerVector;
+	std::deque<int> _containerDeque;
+	
+	clock_t _startTimeVector;
+	clock_t _endTimeVector;
+	clock_t _startTimeDeque;
+	clock_t _endTimeDeque;
+	
+	size_t _comparisonCountVector;
+	size_t _comparisonCountDeque;
+
+	// プライベートメソッド（Ford-Johnsonアルゴリズム関連）
+	static std::vector<int> generateJacobsthalSequenceVector(int n);
+	
+	// Vector用
+	void fordJohnsonSortVector(std::vector<int>& vec);
+	size_t binarySearchInsertionPointVector(const std::vector<int>& vec, int value, size_t end_pos);
+	
+	// Vector用ヘルパーメソッド（Ford-Johnsonアルゴリズムの各ステップ）
+	std::vector<IntPair> createPairsAndSortVector(std::vector<int>& vec, int& odd_element, bool& has_odd_element);
+	void sortPairsByLargerElementsVector(std::vector<IntPair>& pairs);
+	std::pair<std::vector<int>, std::vector<int> > buildMainChainAndPendingVector(
+		const std::vector<IntPair>& pairs, int odd_element, bool has_odd_element);
+	std::vector<size_t> generateInsertionOrderVector(size_t pending_size);
+	void insertPendingElementsVector(
+		std::vector<int>& main_chain,
+		const std::vector<int>& pending_elements,
+		const std::vector<size_t>& insertion_order,
+		std::vector<size_t>& a_positions,
+		const std::vector<IntPair>& pairs);
+
+	// Deque用
+	void fordJohnsonSortDeque(std::deque<int>& deq);
+	size_t binarySearchInsertionPointDeque(const std::deque<int>& deq, int value, size_t end_pos);
+	
+	// Deque用ヘルパーメソッド（Ford-Johnsonアルゴリズムの各ステップ）
+	std::deque<IntPair> createPairsAndSortDeque(std::deque<int>& deq, int& odd_element, bool& has_odd_element);
+	void sortPairsByLargerElementsDeque(std::deque<IntPair>& pairs);
+	std::pair<std::deque<int>, std::deque<int> > buildMainChainAndPendingDeque(
+		const std::deque<IntPair>& pairs, int odd_element, bool has_odd_element);
+	std::deque<size_t> generateInsertionOrderDeque(size_t pending_size);
+	void insertPendingElementsDeque(
+		std::deque<int>& main_chain,
+		const std::deque<int>& pending_elements,
+		const std::deque<size_t>& insertion_order,
+		std::deque<size_t>& a_positions,
+		const std::deque<IntPair>& pairs);
+
+	// プライベートメソッド（引数解析関連：コンストラクタでのみ使用）
 	void parseArguments(char **av);
-	bool validateInput(const std::string& str);
+	bool isValidInput(const std::string& str) const;
 };
 
 // テンプレート関数の実装（ヘッダーファイルに実装が必要）
