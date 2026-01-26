@@ -27,6 +27,12 @@ struct IntPair{
 	int b_elements;  // pend (b₁, b₂, …): 各ペアの小さい方の要素
 };
 
+// クラス名の由来: "PmergeMe" = "Pair Merge Me"
+// Ford-Johnsonソート（Merge Insertion）の特徴を反映：
+// - Pair: 要素をペアに分割（ペアリング）
+// - Merge: マージ的な操作（実際には挿入が中心だが、マージ的な側面もある）
+// - Me: ソート対象（「私をソートして」という意味）
+// この命名は、アルゴリズムの本質（ペアリング→再帰的ソート→挿入）を端的に表現している。
 class PmergeMe {
 public:
 	PmergeMe();
@@ -75,15 +81,15 @@ private:
 	static std::vector<int> generateJacobsthalSequenceVector(int n);
 	
 	// Vector用
-	void fordJohnsonSortVector(std::vector<int>& vec);
-	size_t binarySearchInsertionPointVector(const std::vector<int>& vec, int value, size_t end_pos);
+	void fordJohnsonSortVector(std::vector<int>& sequenceVec);
+	size_t binarySearchInsertionPointVector(const std::vector<int>& sequenceVec, int value, size_t end_pos);
 	
 	// Vector用ヘルパーメソッド（Ford-Johnsonアルゴリズムの各ステップ）
-	std::vector<IntPair> createPairsAndSortVector(std::vector<int>& vec, int& odd_element, bool& has_odd_element);
-	void sortPairsByLargerElementsVector(std::vector<IntPair>& int_pairs);
-	std::pair<std::vector<int>, std::vector<int> > buildMainChainAndPendingVector(
+	std::vector<IntPair> makePairwiseComparisonsVector(std::vector<int>& sequenceVec, int& odd_element, bool& has_odd_element);
+	void sortLargerNumbersByFordJohnsonSortVector(std::vector<IntPair>& int_pairs);
+	std::pair<std::vector<int>, std::vector<int> > extractMainChainAndPendingVector(
 		const std::vector<IntPair>& int_pairs, int odd_element, bool has_odd_element);
-	std::vector<size_t> generateInsertionOrderVector(size_t pending_size);
+	std::vector<size_t> generateJacobsthalInsertionOrderVector(size_t pending_size);
 	void insertPendingElementsVector(
 		std::vector<int>& main_chain,
 		const std::vector<int>& pending_elements,
@@ -92,15 +98,15 @@ private:
 		const std::vector<IntPair>& int_pairs);
 
 	// Deque用
-	void fordJohnsonSortDeque(std::deque<int>& deq);
-	size_t binarySearchInsertionPointDeque(const std::deque<int>& deq, int value, size_t end_pos);
+	void fordJohnsonSortDeque(std::deque<int>& sequenceDeque);
+	size_t binarySearchInsertionPointDeque(const std::deque<int>& sequenceDeque, int value, size_t end_pos);
 	
 	// Deque用ヘルパーメソッド（Ford-Johnsonアルゴリズムの各ステップ）
-	std::deque<IntPair> createPairsAndSortDeque(std::deque<int>& deq, int& odd_element, bool& has_odd_element);
-	void sortPairsByLargerElementsDeque(std::deque<IntPair>& int_pairs);
-	std::pair<std::deque<int>, std::deque<int> > buildMainChainAndPendingDeque(
+	std::deque<IntPair> makePairwiseComparisonsDeque(std::deque<int>& sequenceDeque, int& odd_element, bool& has_odd_element);
+	void sortLargerNumbersByFordJohnsonSortDeque(std::deque<IntPair>& int_pairs);
+	std::pair<std::deque<int>, std::deque<int> > extractMainChainAndPendingDeque(
 		const std::deque<IntPair>& int_pairs, int odd_element, bool has_odd_element);
-	std::deque<size_t> generateInsertionOrderDeque(size_t pending_size);
+	std::deque<size_t> generateJacobsthalInsertionOrderDeque(size_t pending_size);
 	void insertPendingElementsDeque(
 		std::deque<int>& main_chain,
 		const std::deque<int>& pending_elements,
@@ -125,5 +131,21 @@ void PmergeMe::printContainer(const Container& container) const
 	for (typename Container::const_iterator it = container.begin(); it != container.end(); ++it)
 		std::cout << *it << " ";
 }
+
+/* ************************************************************************** */
+// 一般的なマージソートとFord-Johnsonソートの主な違い
+/* ************************************************************************** */
+//
+// ───────────────────────────────────────────────────────────────────────────
+// 項目                      一般的なマージソート              Ford-Johnsonソート
+// ───────────────────────────────────────────────────────────────────────────
+// 再帰の目的                 配列を2分割してソート            ペアの大きい方の要素をソート
+// ───────────────────────────────────────────────────────────────────────────
+// 分割方法                   中央で分割（n/2, n/2）          ペアの大きい方を抽出（n/2個）
+// ───────────────────────────────────────────────────────────────────────────
+// 再帰後の処理               2つのソート済み部分をマージ      ペアを再構築して挿入
+// ───────────────────────────────────────────────────────────────────────────
+// アルゴリズムの本質         分割統治法（Divide & Conquer）   ペアリング→再帰→挿入
+// ───────────────────────────────────────────────────────────────────────────
 
 #endif

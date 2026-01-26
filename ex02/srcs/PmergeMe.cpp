@@ -6,7 +6,7 @@
 /*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/27 01:45:37 by toruinoue        ###   ########.fr       */
+/*   Updated: 2026/01/27 04:23:02 by toruinoue        ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,8 +65,8 @@ PmergeMe::~PmergeMe(){}
 // Ford-Johnson Algorithm (Merge-Insertion Sort) - Vector
 // TAOCP Vol 3, Section 5.3.1 "Minimum-Comparison Sorting" 準拠
 /* ************************************************************************** */
-void PmergeMe::fordJohnsonSortVector(std::vector<int>& vec){
-	if (vec.size() < 2)
+void PmergeMe::fordJohnsonSortVector(std::vector<int>& sequenceVec){
+	if (sequenceVec.size() < 2)
 		return;
 	/*
 	以下、TAOCP の　	p185   日本語版p176　で実装（TAOCP Vol 3, Section 5.3.1準拠）
@@ -78,13 +78,20 @@ void PmergeMe::fordJohnsonSortVector(std::vector<int>& vec){
 	  (If n  is  odd, leave  one element  out.) 
 	*/
 	int odd_element = -1;
-	bool has_odd_element = (vec.size() % 2 != 0);
-	std::vector<IntPair> int_pairs = createPairsAndSortVector(vec, odd_element, has_odd_element);
+	bool has_odd_element = (sequenceVec.size() % 2 != 0);
+	std::vector<IntPair> int_pairs = makePairwiseComparisonsVector(sequenceVec, odd_element, has_odd_element);
 
 	/* ステップ2: 大きい方の要素を再帰的にソート
 	ii) the  ⌊n/2⌋  larger numbers,  found  in step  (i),  by merge insertion. 
 	*/
-	sortPairsByLargerElementsVector(int_pairs);
+	// 注: TAOCPでは「merge insertion」と表記されているが、このアルゴリズムは
+	//     実際には「insertion（挿入）」を基本とする。マージソートとは異なり、
+	//     分割した部分をマージするのではなく、pending elementsをmain chainに
+	//     挿入する操作が中心である。名称の「merge」は、ペアリングと再帰的ソート
+	//     の組み合わせを指すが、本質的な操作は「insertion」である。
+	//     メソッド名は「Ford-Johnsonソート」を使用しているが、これはTAOCPの
+	//     「merge insertion」と同じアルゴリズムを指す（Ford & Johnson, 1959）。
+	sortLargerNumbersByFordJohnsonSortVector(int_pairs);
 
 	/* ステップ3: main chain と pend の形成
 	main chain (a₁, a₂, …): 各ペアの大きい方の要素
@@ -98,7 +105,7 @@ void PmergeMe::fordJohnsonSortVector(std::vector<int>& vec){
 	₁
 	*/
 	std::pair<std::vector<int>, std::vector<int> > chain_and_pending = 
-		buildMainChainAndPendingVector(int_pairs, odd_element, has_odd_element);
+		extractMainChainAndPendingVector(int_pairs, odd_element, has_odd_element);
 	std::vector<int>& main_chain = chain_and_pending.first;  // main chain (a₁, a₂, …)
 	std::vector<int>& pending_elements = chain_and_pending.second;  // pend (b₁, b₂, …)
 
@@ -114,33 +121,36 @@ void PmergeMe::fordJohnsonSortVector(std::vector<int>& vec){
 	for (size_t i = 0; i < int_pairs.size(); ++i)
 		a_positions.push_back(i + 1);
 
-	std::vector<size_t> insertion_order = generateInsertionOrderVector(pending_elements.size());
+	std::vector<size_t> insertion_order = generateJacobsthalInsertionOrderVector(pending_elements.size());
 	insertPendingElementsVector(main_chain, pending_elements, insertion_order, a_positions, int_pairs);
 	
-	vec = main_chain;
+	sequenceVec = main_chain;
 }
 
 /* ************************************************************************** */
 // Ford-Johnson Algorithm (Merge-Insertion Sort) - Deque
 // TAOCP Vol 3, Section 5.3.1 "Minimum-Comparison Sorting" 準拠
 /* ************************************************************************** */
-void PmergeMe::fordJohnsonSortDeque(std::deque<int>& deq){
-	if (deq.size() < 2)
+void PmergeMe::fordJohnsonSortDeque(std::deque<int>& sequenceDeque){
+	if (sequenceDeque.size() < 2)
 		return;
 
 	// ステップ1: ペアリングとペア内ソート
 	int odd_element = -1;
-	bool has_odd_element = (deq.size() % 2 != 0);
-	std::deque<IntPair> int_pairs = createPairsAndSortDeque(deq, odd_element, has_odd_element);
+	bool has_odd_element = (sequenceDeque.size() % 2 != 0);
+	std::deque<IntPair> int_pairs = makePairwiseComparisonsDeque(sequenceDeque, odd_element, has_odd_element);
 
-	// ステップ2: 大きい方の要素を再帰的にソート
-	sortPairsByLargerElementsDeque(int_pairs);
+	// ステップ2: 大きい方の要素(a₁, a₂, …)を再帰的にソート
+	// 注: TAOCPでは「merge insertion」と表記されているが、メソッド名は
+	//     「Ford-Johnsonソート」を使用している。これはTAOCPの「merge insertion」
+	//     と同じアルゴリズムを指す（Ford & Johnson, 1959）。
+	sortLargerNumbersByFordJohnsonSortDeque(int_pairs);
 
 	// ステップ3: main chain と pend の形成（TAOCP Vol 3, Section 5.3.1準拠）
 	// main chain (a₁, a₂, …): 各ペアの大きい方の要素
 	// pend (b₁, b₂, …): 各ペアの小さい方の要素
 	std::pair<std::deque<int>, std::deque<int> > chain_and_pending = 
-		buildMainChainAndPendingDeque(int_pairs, odd_element, has_odd_element);
+		extractMainChainAndPendingDeque(int_pairs, odd_element, has_odd_element);
 	std::deque<int>& main_chain = chain_and_pending.first;  // main chain (a₁, a₂, …)
 	std::deque<int>& pending_elements = chain_and_pending.second;  // pend (b₁, b₂, …)
 
@@ -153,10 +163,10 @@ void PmergeMe::fordJohnsonSortDeque(std::deque<int>& deq){
 	for (size_t i = 0; i < int_pairs.size(); ++i)
 		a_positions.push_back(i + 1);
 
-	std::deque<size_t> insertion_order = generateInsertionOrderDeque(pending_elements.size());
+	std::deque<size_t> insertion_order = generateJacobsthalInsertionOrderDeque(pending_elements.size());
 	insertPendingElementsDeque(main_chain, pending_elements, insertion_order, a_positions, int_pairs);
 	
-	deq = main_chain;
+	sequenceDeque = main_chain;
 }
 
 
@@ -166,30 +176,30 @@ void PmergeMe::fordJohnsonSortDeque(std::deque<int>& deq){
 // Ford-Johnson Algorithm - Vector (Helper Methods)
 // TAOCP Vol 3, Section 5.3.1 準拠
 /* ************************************************************************** */
-std::vector<IntPair> PmergeMe::createPairsAndSortVector(std::vector<int>& vec, int& odd_element, bool& has_odd_element)
+std::vector<IntPair> PmergeMe::makePairwiseComparisonsVector(std::vector<int>& sequenceVec, int& odd_element, bool& has_odd_element)
 {
 	std::vector<IntPair> int_pairs;
 	
 	if (has_odd_element)
 	{
-		odd_element = vec.back();
-		vec.pop_back();
+		odd_element = sequenceVec.back();
+		sequenceVec.pop_back();
 	}
 
-	for (size_t i = 0; i < vec.size(); i += 2)
+	for (size_t i = 0; i < sequenceVec.size(); i += 2)
 	{
 		IntPair p;
 		
 		_comparisonCountVector++;
-		if (vec[i] > vec[i+1])
+		if (sequenceVec[i] > sequenceVec[i+1])
 		{
-			p.a_elements = vec[i];
-			p.b_elements = vec[i+1];
+			p.a_elements = sequenceVec[i];
+			p.b_elements = sequenceVec[i+1];
 		}
 		else
 		{
-			p.a_elements = vec[i+1];
-			p.b_elements = vec[i];
+			p.a_elements = sequenceVec[i+1];
+			p.b_elements = sequenceVec[i];
 		}
 		int_pairs.push_back(p);
 	}
@@ -197,14 +207,24 @@ std::vector<IntPair> PmergeMe::createPairsAndSortVector(std::vector<int>& vec, i
 	return (int_pairs);
 }
 
-void PmergeMe::sortPairsByLargerElementsVector(std::vector<IntPair>& int_pairs)
+// 注: メソッド名は「Ford-Johnsonソート」を使用しているが、TAOCPでは
+//     「merge insertion」と表記されている。これは同じアルゴリズムを指す
+//     （Ford & Johnson, 1959）。TAOCPの用語との相違に注意。
+void PmergeMe::sortLargerNumbersByFordJohnsonSortVector(std::vector<IntPair>& int_pairs)
 {
 	std::vector<int> larger_elements;
 	for (size_t i = 0; i < int_pairs.size(); ++i)
 		larger_elements.push_back(int_pairs[i].a_elements);
 
+	// 大きい方の要素(a₁, a₂, …)をFord-Johnsonソートでソート
 	fordJohnsonSortVector(larger_elements);
 
+	// ソート済みの larger_elements に対応する元のペアを再構築
+	// 注: TAOCPでは、ステップ2で「Sort the ⌊n/2⌋ larger numbers」とあるが、
+	//     ソート後のペアの再構築方法については明示的に説明されていない。
+	//     これは実装の詳細であり、Ford-Johnsonソートの本質（比較回数の最小化）
+	//     とは直接関係ない。線形探索によるマッチングは O(n²) だが、これは
+	//     比較回数にはカウントされない（データの移動・再構築のコスト）。
 	std::vector<IntPair> sorted_pairs;
 	for (size_t i = 0; i < larger_elements.size(); ++i)
 	{
@@ -213,6 +233,8 @@ void PmergeMe::sortPairsByLargerElementsVector(std::vector<IntPair>& int_pairs)
 			if (int_pairs[j].a_elements == larger_elements[i])
 			{
 				sorted_pairs.push_back(int_pairs[j]);
+				// 使用済みマーカー: 同じペアが再度マッチしないように -1 を設定
+				// 注意: この課題では正の整数のみを扱うため、-1 は安全なマーカーとして機能する
 				int_pairs[j].a_elements = -1;
 				break;
 			}
@@ -222,7 +244,7 @@ void PmergeMe::sortPairsByLargerElementsVector(std::vector<IntPair>& int_pairs)
 }
 
 // main chain (a₁, a₂, …) と pend (b₁, b₂, …) の形成（TAOCP準拠）
-std::pair<std::vector<int>, std::vector<int> > PmergeMe::buildMainChainAndPendingVector(
+std::pair<std::vector<int>, std::vector<int> > PmergeMe::extractMainChainAndPendingVector(
 	const std::vector<IntPair>& int_pairs, int odd_element, bool has_odd_element)
 {
 	std::vector<int> main_chain;  // main chain (a₁, a₂, …)
@@ -244,7 +266,7 @@ std::pair<std::vector<int>, std::vector<int> > PmergeMe::buildMainChainAndPendin
 
 // pend の挿入順序を生成（Jacobsthal順、TAOCP準拠）
 // 代表的な挿入順: b₁, b₃, b₂, b₅, b₄, b₁₁, b₁₀, b₉, b₈, b₇, b₆, …
-std::vector<size_t> PmergeMe::generateInsertionOrderVector(size_t pending_size)
+std::vector<size_t> PmergeMe::generateJacobsthalInsertionOrderVector(size_t pending_size)
 {
 	std::vector<int> jacob_seq = generateJacobsthalSequenceVector(pending_size);
 	std::vector<size_t> insertion_order;
@@ -310,7 +332,7 @@ void PmergeMe::insertPendingElementsVector(
 /* ************************************************************************** */
 // Binary Search - Vector
 /* ************************************************************************** */
-size_t PmergeMe::binarySearchInsertionPointVector(const std::vector<int>& vec, int value, size_t end_pos){
+size_t PmergeMe::binarySearchInsertionPointVector(const std::vector<int>& sequenceVec, int value, size_t end_pos){
 	size_t left = 0;
 	size_t right = end_pos;
 	
@@ -319,7 +341,7 @@ size_t PmergeMe::binarySearchInsertionPointVector(const std::vector<int>& vec, i
 		size_t mid = left + (right - left) / 2;
 		
 		_comparisonCountVector++;
-		if (vec[mid] < value)
+		if (sequenceVec[mid] < value)
 			left = mid + 1;
 		else
 			right = mid;
@@ -332,30 +354,30 @@ size_t PmergeMe::binarySearchInsertionPointVector(const std::vector<int>& vec, i
 // Ford-Johnson Algorithm - Deque (Helper Methods)
 // TAOCP Vol 3, Section 5.3.1 準拠
 /* ************************************************************************** */
-std::deque<IntPair> PmergeMe::createPairsAndSortDeque(std::deque<int>& deq, int& odd_element, bool& has_odd_element)
+std::deque<IntPair> PmergeMe::makePairwiseComparisonsDeque(std::deque<int>& sequenceDeque, int& odd_element, bool& has_odd_element)
 {
 	std::deque<IntPair> int_pairs;
 	
 	if (has_odd_element)
 	{
-		odd_element = deq.back();
-		deq.pop_back();
+		odd_element = sequenceDeque.back();
+		sequenceDeque.pop_back();
 	}
 
-	for (size_t i = 0; i < deq.size(); i += 2)
+	for (size_t i = 0; i < sequenceDeque.size(); i += 2)
 	{
 		IntPair p;
 		
 		_comparisonCountDeque++;
-		if (deq[i] > deq[i+1])
+		if (sequenceDeque[i] > sequenceDeque[i+1])
 		{
-			p.a_elements = deq[i];
-			p.b_elements = deq[i+1];
+			p.a_elements = sequenceDeque[i];
+			p.b_elements = sequenceDeque[i+1];
 		}
 		else
 		{
-			p.a_elements = deq[i+1];
-			p.b_elements = deq[i];
+			p.a_elements = sequenceDeque[i+1];
+			p.b_elements = sequenceDeque[i];
 		}
 		int_pairs.push_back(p);
 	}
@@ -363,7 +385,10 @@ std::deque<IntPair> PmergeMe::createPairsAndSortDeque(std::deque<int>& deq, int&
 	return (int_pairs);
 }
 
-void PmergeMe::sortPairsByLargerElementsDeque(std::deque<IntPair>& int_pairs)
+// 注: メソッド名は「Ford-Johnsonソート」を使用しているが、TAOCPでは
+//     「merge insertion」と表記されている。これは同じアルゴリズムを指す
+//     （Ford & Johnson, 1959）。TAOCPの用語との相違に注意。
+void PmergeMe::sortLargerNumbersByFordJohnsonSortDeque(std::deque<IntPair>& int_pairs)
 {
 	std::deque<int> larger_elements;
 	for (size_t i = 0; i < int_pairs.size(); ++i)
@@ -371,6 +396,14 @@ void PmergeMe::sortPairsByLargerElementsDeque(std::deque<IntPair>& int_pairs)
 
 	fordJohnsonSortDeque(larger_elements);
 
+	// ソート済みの larger_elements に対応する元のペアを再構築
+	// 注: TAOCPでは、ステップ2で「Sort the ⌊n/2⌋ larger numbers」とあるが、
+	//     ソート後のペアの再構築方法については明示的に説明されていない。
+	//     これは実装の詳細であり、Ford-Johnsonソートの本質（比較回数の最小化）
+	//     とは直接関係ない。線形探索によるマッチングは O(n²) だが、これは
+	//     比較回数にはカウントされない（データの移動・再構築のコスト）。
+	//     より効率的な方法（インデックスのマッピングなど）もあるが、
+	//     現在の実装でもアルゴリズムの本質を損なうことはない。
 	std::deque<IntPair> sorted_pairs;
 	for (size_t i = 0; i < larger_elements.size(); ++i)
 	{
@@ -379,6 +412,8 @@ void PmergeMe::sortPairsByLargerElementsDeque(std::deque<IntPair>& int_pairs)
 			if (int_pairs[j].a_elements == larger_elements[i])
 			{
 				sorted_pairs.push_back(int_pairs[j]);
+				// 使用済みマーカー: 同じペアが再度マッチしないように -1 を設定
+				// 注意: この課題では正の整数のみを扱うため、-1 は安全なマーカーとして機能する
 				int_pairs[j].a_elements = -1;
 				break;
 			}
@@ -388,7 +423,7 @@ void PmergeMe::sortPairsByLargerElementsDeque(std::deque<IntPair>& int_pairs)
 }
 
 // main chain (a₁, a₂, …) と pend (b₁, b₂, …) の形成（TAOCP準拠）
-std::pair<std::deque<int>, std::deque<int> > PmergeMe::buildMainChainAndPendingDeque(
+std::pair<std::deque<int>, std::deque<int> > PmergeMe::extractMainChainAndPendingDeque(
 	const std::deque<IntPair>& int_pairs, int odd_element, bool has_odd_element)
 {
 	std::deque<int> main_chain;  // main chain (a₁, a₂, …)
@@ -409,7 +444,7 @@ std::pair<std::deque<int>, std::deque<int> > PmergeMe::buildMainChainAndPendingD
 // pend の挿入順序を生成（Jacobsthal順、TAOCP準拠）
 // 代表的な挿入順: b₁, b₃, b₂, b₅, b₄, b₁₁, b₁₀, b₉, b₈, b₇, b₆, …
 // 注意: Vector版の関数を使用（理由は上記のコメントを参照）
-std::deque<size_t> PmergeMe::generateInsertionOrderDeque(size_t pending_size)
+std::deque<size_t> PmergeMe::generateJacobsthalInsertionOrderDeque(size_t pending_size)
 {
 	std::vector<int> jacob_seq = generateJacobsthalSequenceVector(pending_size);
 	std::deque<size_t> insertion_order;
@@ -476,7 +511,7 @@ void PmergeMe::insertPendingElementsDeque(
 /* ************************************************************************** */
 // Binary Search - Deque
 /* ************************************************************************** */
-size_t PmergeMe::binarySearchInsertionPointDeque(const std::deque<int>& deq, int value, size_t end_pos){
+size_t PmergeMe::binarySearchInsertionPointDeque(const std::deque<int>& sequenceDeque, int value, size_t end_pos){
 	size_t left = 0;
 	size_t right = end_pos;
 	
@@ -485,7 +520,7 @@ size_t PmergeMe::binarySearchInsertionPointDeque(const std::deque<int>& deq, int
 		size_t mid = left + (right - left) / 2;
 		
 		_comparisonCountDeque++;
-		if (deq[mid] < value)
+		if (sequenceDeque[mid] < value)
 			left = mid + 1;
 		else
 			right = mid;
