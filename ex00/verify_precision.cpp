@@ -45,9 +45,6 @@ int main()
 		// 文字列からstrtofでfloatに変換（実際の実装と同じ方法）
 		float float_value = std::strtof(tc.value_str, &endptr);
 		
-		// 文字列から整数部分を抽出
-		long long integer_part = static_cast<long long>(std::strtod(tc.value_str, NULL));
-		
 		// 元の文字列から小数点以下部分を抽出（文字列操作で正確に取得）
 		const char* dot_pos = std::strchr(tc.value_str, '.');
 		double original_decimal_part = 0.0;
@@ -57,16 +54,31 @@ int main()
 			original_decimal_part = std::strtod(dot_pos, NULL);
 		}
 		
+		// スケーリング（Scaling）手法：小数点以下を10^15倍して整数として比較
+		// 固定小数点表現への変換により、浮動小数点数の精度の違いを明確に可視化
+		// 
+		// 10^15を採用した根拠（10^17との比較）：
+		// 1. doubleの精度は約15-17桁の10進数有効数字を持つが、実用的には15桁が安全
+		// 2. 10^15倍：doubleの精度範囲内で誤差を正確に整数値化可能
+		//    （例：誤差-0.000000000002329 → -2329として正確に表現）
+		// 3. 10^17倍：doubleの精度限界に近く、丸め誤差の影響が大きくなる
+		//    （例：誤差が-232840となり、10^15の場合より不正確）
+		// 4. long long型の範囲（約±9×10^18）内で安全に扱える
+		//    10^17倍でも範囲内だが、doubleの精度限界により意味のある精度向上は見込めない
+		// 5. 10^2（小数点以下2桁のみ）では、浮動小数点数の内部表現の誤差を捉えられない
+		// 
+		// 結論：10^15は、doubleの精度を最大限活用しつつ、実用的で安全な選択
+		// 
 		// 小数点以下を10^15倍した値（元の文字列から）
 		long long original_decimal_scaled = static_cast<long long>(original_decimal_part * 1e15);
 		
-		// double値から整数部分を引いて小数点以下を10^15倍
+		// double値から整数部分を引いて小数点以下を10^15倍（スケーリング）
 		long long integer_part_double = static_cast<long long>(double_value);
 		double decimal_part_double = double_value - static_cast<double>(integer_part_double);
 		long long double_decimal_scaled = static_cast<long long>(decimal_part_double * 1e15);
 		long long double_error = double_decimal_scaled - original_decimal_scaled;
 		
-		// float値から整数部分を引いて小数点以下を10^15倍
+		// float値から整数部分を引いて小数点以下を10^15倍（スケーリング）
 		long long integer_part_float = static_cast<long long>(static_cast<double>(float_value));
 		double decimal_part_float = static_cast<double>(float_value) - static_cast<double>(integer_part_float);
 		long long float_decimal_scaled = static_cast<long long>(decimal_part_float * 1e15);
@@ -76,9 +88,16 @@ int main()
 		// これにより、どちらがより正確かを比較できる
 		// long long error_diff = float_error - double_error;  // コメントアウト
 		
-		// Error vs Originalの値を10^-15倍した値（実際の誤差）
+		// スケーリングを元に戻す：10^-15倍して実際の誤差に変換
+		// この値はdouble採用の強力な根拠となる：
+		// - doubleの誤差は約10^-12オーダー（極めて小さい）
+		// - floatの誤差は約10^-3オーダー（約10億倍大きい）
 		double double_error_scaled = static_cast<double>(double_error) / 1e15;
 		double float_error_scaled = static_cast<double>(float_error) / 1e15;
+		
+		// 誤差の比（floatの誤差がdoubleの何倍大きいか）
+		double error_ratio = (std::abs(double_error_scaled) > 1e-20) 
+			? std::abs(float_error_scaled / double_error_scaled) : 0.0;
 
 		std::cout << "Test Case " << (i + 1) << ": " << tc.date << std::endl;
 		std::cout << "Input String: \"" << tc.value_str << "\"" << std::endl;
@@ -111,10 +130,17 @@ int main()
 				  // << std::setw(25) << error_diff << std::endl;  // コメントアウト
 		
 		std::cout << std::endl;
+		std::cout << "Error Analysis:" << std::endl;
+		std::cout << "  double error: " << std::scientific << std::abs(double_error_scaled) << std::fixed << std::endl;
+		std::cout << "  float error:  " << std::scientific << std::abs(float_error_scaled) << std::fixed << std::endl;
+		std::cout << "  error ratio:  float is " << std::fixed << std::setprecision(1) << error_ratio 
+				  << "x larger than double" << std::setprecision(15) << std::endl;
+		std::cout << std::endl;
 		std::cout << "Note: The difference occurs because:" << std::endl;
 		std::cout << "  1. Decimal strings may not be exactly representable in binary floating-point" << std::endl;
 		std::cout << "  2. float has ~7 decimal digits of precision, double has ~15-17 digits" << std::endl;
 		std::cout << "  3. strtof() converts directly from string to float, losing precision" << std::endl;
+		std::cout << "  4. The error_scaled values demonstrate why double is essential for precision" << std::endl;
 		std::cout << std::endl;
 	}
 
