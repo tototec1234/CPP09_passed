@@ -6,7 +6,7 @@
 /*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/27 04:23:02 by toruinoue        ###   ########.fr       */
+/*   Updated: 2026/01/27 13:11:08 by toruinoue        ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,12 @@
 #include <algorithm>
 
 /* ************************************************************************** */
-// Orthodox Canonical Form
+//    ______           ______        _______ 
+//   /  __  \         /      |      |   ____|
+//  |  |  |  |       |  ,----'      |  |__   
+//  |  |  |  |       |  |           |   __|  
+//  |  `--'  |       |  `----.      |  |     
+//   \______/         \______|      |__|     											
 /* ************************************************************************** */
 
 PmergeMe::PmergeMe() 
@@ -59,8 +64,15 @@ PmergeMe& PmergeMe::operator=(const PmergeMe& rhs){
 
 PmergeMe::~PmergeMe(){}
 
+/* ************************************************************************** */
+//  __      __        _               
+//  \ \    / /__  ___| |_ ___  _ __   
+//   \ \  / / _ \/ __| __/ _ \| '__|  
+//    \ \/ /  __/ (__| || (_) | |     
+//     \__/ \___|\___|\__\___/|_|     
+/* ************************************************************************** */
 
-
+   
 /* ************************************************************************** */
 // Ford-Johnson Algorithm (Merge-Insertion Sort) - Vector
 // TAOCP Vol 3, Section 5.3.1 "Minimum-Comparison Sorting" 準拠
@@ -110,7 +122,7 @@ void PmergeMe::fordJohnsonSortVector(std::vector<int>& sequenceVec){
 	std::vector<int>& pending_elements = chain_and_pending.second;  // pend (b₁, b₂, …)
 
 	/* ステップ4: pend の挿入（Jacobsthal順、TAOCP準拠）
-    b₁ を先頭に挿入
+	b₁ を先頭に挿入
 
 	call b₁ and the a's the "main chain."
 	*/
@@ -126,51 +138,6 @@ void PmergeMe::fordJohnsonSortVector(std::vector<int>& sequenceVec){
 	
 	sequenceVec = main_chain;
 }
-
-/* ************************************************************************** */
-// Ford-Johnson Algorithm (Merge-Insertion Sort) - Deque
-// TAOCP Vol 3, Section 5.3.1 "Minimum-Comparison Sorting" 準拠
-/* ************************************************************************** */
-void PmergeMe::fordJohnsonSortDeque(std::deque<int>& sequenceDeque){
-	if (sequenceDeque.size() < 2)
-		return;
-
-	// ステップ1: ペアリングとペア内ソート
-	int odd_element = -1;
-	bool has_odd_element = (sequenceDeque.size() % 2 != 0);
-	std::deque<IntPair> int_pairs = makePairwiseComparisonsDeque(sequenceDeque, odd_element, has_odd_element);
-
-	// ステップ2: 大きい方の要素(a₁, a₂, …)を再帰的にソート
-	// 注: TAOCPでは「merge insertion」と表記されているが、メソッド名は
-	//     「Ford-Johnsonソート」を使用している。これはTAOCPの「merge insertion」
-	//     と同じアルゴリズムを指す（Ford & Johnson, 1959）。
-	sortLargerNumbersByFordJohnsonSortDeque(int_pairs);
-
-	// ステップ3: main chain と pend の形成（TAOCP Vol 3, Section 5.3.1準拠）
-	// main chain (a₁, a₂, …): 各ペアの大きい方の要素
-	// pend (b₁, b₂, …): 各ペアの小さい方の要素
-	std::pair<std::deque<int>, std::deque<int> > chain_and_pending = 
-		extractMainChainAndPendingDeque(int_pairs, odd_element, has_odd_element);
-	std::deque<int>& main_chain = chain_and_pending.first;  // main chain (a₁, a₂, …)
-	std::deque<int>& pending_elements = chain_and_pending.second;  // pend (b₁, b₂, …)
-
-	// ステップ4: pend の挿入（Jacobsthal順、TAOCP準拠）
-	// b₁ を先頭に挿入
-	if (!pending_elements.empty())
-		main_chain.push_front(pending_elements[0]);
-
-	std::deque<size_t> a_positions;
-	for (size_t i = 0; i < int_pairs.size(); ++i)
-		a_positions.push_back(i + 1);
-
-	std::deque<size_t> insertion_order = generateJacobsthalInsertionOrderDeque(pending_elements.size());
-	insertPendingElementsDeque(main_chain, pending_elements, insertion_order, a_positions, int_pairs);
-	
-	sequenceDeque = main_chain;
-}
-
-
-
 
 /* ************************************************************************** */
 // Ford-Johnson Algorithm - Vector (Helper Methods)
@@ -216,7 +183,7 @@ void PmergeMe::sortLargerNumbersByFordJohnsonSortVector(std::vector<IntPair>& in
 	for (size_t i = 0; i < int_pairs.size(); ++i)
 		larger_elements.push_back(int_pairs[i].a_elements);
 
-	// 大きい方の要素(a₁, a₂, …)をFord-Johnsonソートでソート
+	// 大きい方の要素をFord-Johnsonソートでソート
 	fordJohnsonSortVector(larger_elements);
 
 	// ソート済みの larger_elements に対応する元のペアを再構築
@@ -225,6 +192,8 @@ void PmergeMe::sortLargerNumbersByFordJohnsonSortVector(std::vector<IntPair>& in
 	//     これは実装の詳細であり、Ford-Johnsonソートの本質（比較回数の最小化）
 	//     とは直接関係ない。線形探索によるマッチングは O(n²) だが、これは
 	//     比較回数にはカウントされない（データの移動・再構築のコスト）。
+	//     より効率的な方法（インデックスのマッピングなど）もあるが、
+	//     現在の実装でもアルゴリズムの本質を損なうことはない。
 	std::vector<IntPair> sorted_pairs;
 	for (size_t i = 0; i < larger_elements.size(); ++i)
 	{
@@ -348,6 +317,57 @@ size_t PmergeMe::binarySearchInsertionPointVector(const std::vector<int>& sequen
 	}
 	
 	return (left);
+}
+
+/* ************************************************************************** */
+// ____                        
+// |  _ \  ___  __ _ _   _  ___ 
+// | | | |/ _ \/ _` | | | |/ _ \
+// | |_| |  __/ (_| | |_| |  __/
+// |____/ \___|\__, |\__,_|\___|
+// 			   |_|        
+/* ************************************************************************** */
+
+/* ************************************************************************** */
+// Ford-Johnson Algorithm (Merge-Insertion Sort) - Deque
+// TAOCP Vol 3, Section 5.3.1 "Minimum-Comparison Sorting" 準拠
+/* ************************************************************************** */
+void PmergeMe::fordJohnsonSortDeque(std::deque<int>& sequenceDeque){
+	if (sequenceDeque.size() < 2)
+		return;
+
+	// ステップ1: ペアリングとペア内ソート
+	int odd_element = -1;
+	bool has_odd_element = (sequenceDeque.size() % 2 != 0);
+	std::deque<IntPair> int_pairs = makePairwiseComparisonsDeque(sequenceDeque, odd_element, has_odd_element);
+
+	// ステップ2: 大きい方の要素を再帰的にソート
+	// 注: TAOCPでは「merge insertion」と表記されているが、メソッド名は
+	//     「Ford-Johnsonソート」を使用している。これはTAOCPの「merge insertion」
+	//     と同じアルゴリズムを指す（Ford & Johnson, 1959）。
+	sortLargerNumbersByFordJohnsonSortDeque(int_pairs);
+
+	// ステップ3: main chain と pend の形成（TAOCP Vol 3, Section 5.3.1準拠）
+	// main chain (a₁, a₂, …): 各ペアの大きい方の要素
+	// pend (b₁, b₂, …): 各ペアの小さい方の要素
+	std::pair<std::deque<int>, std::deque<int> > chain_and_pending = 
+		extractMainChainAndPendingDeque(int_pairs, odd_element, has_odd_element);
+	std::deque<int>& main_chain = chain_and_pending.first;  // main chain (a₁, a₂, …)
+	std::deque<int>& pending_elements = chain_and_pending.second;  // pend (b₁, b₂, …)
+
+	// ステップ4: pend の挿入（Jacobsthal順、TAOCP準拠）
+	// b₁ を先頭に挿入
+	if (!pending_elements.empty())
+		main_chain.push_front(pending_elements[0]);
+
+	std::deque<size_t> a_positions;
+	for (size_t i = 0; i < int_pairs.size(); ++i)
+		a_positions.push_back(i + 1);
+
+	std::deque<size_t> insertion_order = generateJacobsthalInsertionOrderDeque(pending_elements.size());
+	insertPendingElementsDeque(main_chain, pending_elements, insertion_order, a_positions, int_pairs);
+	
+	sequenceDeque = main_chain;
 }
 
 /* ************************************************************************** */
@@ -529,9 +549,22 @@ size_t PmergeMe::binarySearchInsertionPointDeque(const std::deque<int>& sequence
 	return (left);
 }
 
+
+/* ************************************************************************** */
+//       _                 _         _   _           _ 
+//      | | __ _  ___ ___ | |__  ___| |_| |__   __ _| |
+//   _  | |/ _` |/ __/ _ \| '_ \/ __| __| '_ \ / _` | |
+//  | |_| | (_| | (_| (_) | |_) \__ \ |_| | | | (_| | |
+//   \___/ \__,_|\___\___/|_.__/|___/\__|_| |_|\__,_|_|
+/* ************************************************************************** */
+                                                    
+
+
 /* ************************************************************************** */
 // Jacobsthal数の定義
 /* ************************************************************************** */
+// 注意！！　P185　にもTAOCP　第5章のどこにも　Jacobsthal の名前は出てきません！！
+// 
 // J(0) = 0
 // J(1) = 1
 // J(n) = J(n-1) + 2J(n-2)  for n > 1
@@ -555,28 +588,51 @@ size_t PmergeMe::binarySearchInsertionPointDeque(const std::deque<int>& sequence
 // J(6) = (1/3) * (2^6 - (-1)^6) = (1/3) * (64 - 1) = 21
 
 /* ************************************************************************** */
+// Jacobsthal数生成 - Vector統一版
+/* ************************************************************************** */
+// 注意：Vector版とDeque版の両方のアルゴリズムで、Jacobsthal数列はstd::vectorを使用
+// 理由：
+// 1. Jacobsthal数列は補助的なデータ構造であり、ソートされる値そのもののコンテナではない
+// 2. Jacobsthal数列の使用パターンは主にランダムアクセス（jacob_seq[k-1], jacob_seq[k]）
+//    であり、Vectorの連続メモリ配置による高速なランダムアクセスが最適
+// 3. Dequeはブロック分散メモリのため、ランダムアクセスでVectorより遅い
+// 4. 課題書の要件「少なくとも2つの異なるコンテナを使用」は、
+//    ソートされる値そのもののコンテナ（vector/deque）についてであり、
+//    補助的なデータ構造（Jacobsthal数列）には適用されない
+// 5. コードの重複を避け、保守性を向上させる
+
+/* ************************************************************************** */
 // Jacobsthal数生成
 /* ************************************************************************** */
 std::vector<int> PmergeMe::generateJacobsthalSequenceVector(int n){
 	std::vector<int> jacob;
 	if (n < 0)
 		throw std::invalid_argument("Error");
-	if (n == 0){
+
+	if (n == 0)							// We may set t₀ = 0 for convenience
+	{
 		jacob.push_back(0);
 		return (jacob);
 	}
-	if (n == 1){
+
+	if (n == 1)							// Since t₁ =  1
+	{
 		jacob.push_back(1);
 		return (jacob);
 	}
+										// and 
+	// tₖ = 2ᵏ - tₖ₋₁ = 2ᵏ - 2ᵏ⁻¹ + tₖ₋₂ = ... = 2ᵏ - 2ᵏ⁻¹ + ... + (-1)ᵏ2⁰
+	// tₖ = 2ᵏ - tₖ₋₁ = 2ᵏ - 2ᵏ⁻¹ + tₖ₋₂ = ... = 2ᵏ - 2ᵏ⁻¹ + ... + (-1)ᵏ2⁰
+										
 
+							
 	// 一般項による実装：J(k) = (2^k - (-1)^k) / 3
 	// J(2)からJ(n)までを生成
 	// 注意：kは正の整数なので、std::pow(2, k)とstd::pow(-1, k)は正確な値を返す
 	// また、数学的に2^k - (-1)^kは常に3の倍数であるため、3で除算しても誤差は発生しない
 	// ただし、kが非常に大きい場合（通常のFord-Johnsonアルゴリズムの範囲外）では
 	// std::powの精度限界に達する可能性がある
-	for (int k = 0; k <= n; k++)
+	for (int k = 0; k <= n; k++)		// We find that AAA by summing a geometric series.
 	{
 		jacob.push_back( (std::pow(2, k) - std::pow(-1, k)) / 3);
 	}
@@ -595,24 +651,13 @@ std::vector<int> PmergeMe::generateJacobsthalSequenceVector(int n){
 	return (jacob);
 }
 
-/* ************************************************************************** */
-// Jacobsthal数生成 - Vector統一版
-/* ************************************************************************** */
-// 注意：Vector版とDeque版の両方のアルゴリズムで、Jacobsthal数列はstd::vectorを使用
-// 理由：
-// 1. Jacobsthal数列は補助的なデータ構造であり、ソートされる値そのもののコンテナではない
-// 2. Jacobsthal数列の使用パターンは主にランダムアクセス（jacob_seq[k-1], jacob_seq[k]）
-//    であり、Vectorの連続メモリ配置による高速なランダムアクセスが最適
-// 3. Dequeはブロック分散メモリのため、ランダムアクセスでVectorより遅い
-// 4. 課題書の要件「少なくとも2つの異なるコンテナを使用」は、
-//    ソートされる値そのもののコンテナ（vector/deque）についてであり、
-//    補助的なデータ構造（Jacobsthal数列）には適用されない
-// 5. コードの重複を避け、保守性を向上させる
-
-
-
-/* ************************************************************************** */
-// Public Interface
+/* *********** Public Interface ********************************************* */
+//   ____        _     _ _         ___       _             __                
+//  |  _ \ _   _| |__ | (_) ___   |_ _|_ __ | |_ ___ _ __ / _| __ _  ___ ___ 
+//  | |_) | | | | '_ \| | |/ __|   | || '_ \| __/ _ \ '__| |_ / _` |/ __/ _ \
+//  |  __/| |_| | |_) | | | (__    | || | | | ||  __/ |  |  _| (_| | (_|  __/
+//  |_|    \__,_|_.__/|_|_|\___|  |___|_| |_|\__\___|_|  |_|  \__,_|\___\___|
+//                                                                           
 /* ************************************************************************** */
 
 void PmergeMe::sort_Vector(){
@@ -662,8 +707,14 @@ void PmergeMe::printComparisonCount_Deque() const{
 	std::cout << "Number of comparisons (deque) : " << _comparisonCountDeque << std::endl;
 }
 
-/* ************************************************************************** */
-// Argument Parsing (Private Methods)
+/* *********** Argument Parsing (Private Methods) **************************** */
+// 
+//       _                                         _     ____                _             
+//      / \   _ __ __ _ _   _ _ __ ___   ___ _ __ | |_  |  _ \ __ _ _ __ ___(_)_ __   __ _ 
+//     / _ \ | '__/ _` | | | | '_ ` _ \ / _ \ '_ \| __| | |_) / _` | '__/ __| | '_ \ / _` |
+//    / ___ \| | | (_| | |_| | | | | | |  __/ | | | |_  |  __/ (_| | |  \__ \ | | | | (_| |
+//   /_/   \_\_|  \__, |\__,_|_| |_| |_|\___|_| |_|\__| |_|   \__,_|_|  |___/_|_| |_|\__, |
+//                |___/                                                              |___/ 
 /* ************************************************************************** */
 void PmergeMe::parseArguments(char **av)
 {
@@ -742,3 +793,15 @@ bool PmergeMe::isValidInput(const std::string& str) const
 		return (false);
 	return (true);
 }
+
+
+/*
+
+
+Math Symbols Copy and Paste
+ https://www.symbols.com/math
+
+
+
+
+/

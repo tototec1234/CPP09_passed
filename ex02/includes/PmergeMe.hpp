@@ -6,7 +6,7 @@
 /*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/26 22:05:25 by toruinoue        ###   ########.fr       */
+/*   Updated: 2026/01/27 04:40:19 by toruinoue        ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,7 +27,7 @@ struct IntPair{
 	int b_elements;  // pend (b₁, b₂, …): 各ペアの小さい方の要素
 };
 
-// クラス名の由来: "PmergeMe" = "Pair Merge Me"
+// "PmergeMe" = "Pair Merge Me" だとおもう
 // Ford-Johnsonソート（Merge Insertion）の特徴を反映：
 // - Pair: 要素をペアに分割（ペアリング）
 // - Merge: マージ的な操作（実際には挿入が中心だが、マージ的な側面もある）
