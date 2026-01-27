@@ -6,7 +6,7 @@
 /*   By: torinoue <torinoue@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/28 00:32:36 by torinoue         ###   ########.fr       */
+/*   Updated: 2026/01/28 01:13:26 by torinoue         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,15 +47,15 @@ int main(int argc, char **argv){
 		size_t n = Vsorter.getContainerVector().size();
 		size_t theoretical = calculate_Fn_refined(n);
 		size_t actual = Vsorter.getComparisonCountVector();
-		std::cout << BOLD_BLUE_COLOR << "Theoretical F(" << n << ") = " << RESET_COLOR 
-				  << theoretical << std::endl;
-		std::cout << BOLD_BLUE_COLOR << "Actual comparisons (vector): " << RESET_COLOR 
-				  << actual << std::endl;
-		if (theoretical > 0) {
-			double ratio = (static_cast<double>(actual) / static_cast<double>(theoretical)) * 100.0;
-			std::cout << BOLD_BLUE_COLOR << "Ratio (actual/theoretical): " << RESET_COLOR 
-					  << std::fixed << std::setprecision(2) << ratio << "%" << std::endl;
-		}
+		// std::cout << BOLD_BLUE_COLOR << "Theoretical F(" << n << ") = " << RESET_COLOR 
+		// 		  << theoretical << std::endl;
+		// std::cout << BOLD_BLUE_COLOR << "Vector Actual comparisons (vector): " << RESET_COLOR 
+		// 		  << actual << std::endl;
+		// if (theoretical > 0) {
+		// 	double ratio = (static_cast<double>(actual) / static_cast<double>(theoretical)) * 100.0;
+		// 	std::cout << BOLD_BLUE_COLOR << "Vector Ratio (actual/theoretical): " << RESET_COLOR 
+		// 			  << std::fixed << std::setprecision(2) << ratio << "%" << std::endl;
+		// }
 		
 		// VectorとDequeの結果を区切るための空行
 		std::cout << std::endl  << "-----------------------------------------------------" << std::endl;
@@ -73,18 +73,36 @@ int main(int argc, char **argv){
 		
 		Dsorter.printTime_Deque();
 		Dsorter.printComparisonCount_Deque();
+
+
 		
+
+		std::cout << YELLOW_COLOR << "Theoretical F(" << n << ") = " << RESET_COLOR 
+				  << theoretical << std::endl;
+		std::cout << BOLD_BLUE_COLOR;
+		Vsorter.printTime_Vector();
+		std::cout << "Vector Actual comparisons (vector): " << RESET_COLOR 
+				  << actual << std::endl;
+		if (theoretical > 0) {
+			double ratio = (static_cast<double>(actual) / static_cast<double>(theoretical)) * 100.0;
+			std::cout << BOLD_BLUE_COLOR << "Vector Ratio (actual/theoretical): " << RESET_COLOR 
+					  << std::fixed << std::setprecision(2) << ratio << "%" << std::endl;
+		}
+
+
 		// 理論値との比較
 		size_t n_deque = Dsorter.getContainerDeque().size();
 		size_t theoretical_deque = calculate_Fn_refined(n_deque);
 		size_t actual_deque = Dsorter.getComparisonCountDeque();
-		std::cout << BOLD_MAGENTA_COLOR << "Theoretical F(" << n_deque << ") = " << RESET_COLOR 
-				  << theoretical_deque << std::endl;
-		std::cout << BOLD_MAGENTA_COLOR << "Actual comparisons (deque): " << RESET_COLOR 
+		// std::cout << BOLD_MAGENTA_COLOR << "Theoretical F(" << n_deque << ") = " << RESET_COLOR 
+		// 		  << theoretical_deque << std::endl;
+		std::cout << BOLD_MAGENTA_COLOR;
+		Dsorter.printTime_Deque();
+		std::cout << "Deque  Actual comparisons (deque): " << RESET_COLOR 
 				  << actual_deque << std::endl;
 		if (theoretical_deque > 0) {
 			double ratio = (static_cast<double>(actual_deque) / static_cast<double>(theoretical_deque)) * 100.0;
-			std::cout << BOLD_MAGENTA_COLOR << "Ratio (actual/theoretical): " << RESET_COLOR 
+			std::cout << BOLD_MAGENTA_COLOR << "Deque  Ratio (actual/theoretical): " << RESET_COLOR 
 					  << std::fixed << std::setprecision(2) << ratio << "%" << std::endl;
 		}
 	}
