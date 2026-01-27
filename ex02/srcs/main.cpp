@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
+/*   By: torinoue <torinoue@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/27 15:30:34 by toruinoue        ###   ########.fr       */
+/*   Updated: 2026/01/28 00:32:36 by torinoue         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,22 +78,14 @@ int main(int argc, char **argv){
 		size_t n_deque = Dsorter.getContainerDeque().size();
 		size_t theoretical_deque = calculate_Fn_refined(n_deque);
 		size_t actual_deque = Dsorter.getComparisonCountDeque();
-		std::cout << BOLD_MAGENTA_COLOR << "Theoretical F(" << n_deque << ") = " << RESET_COLOR 
-				  << theoretical_deque << std::endl;
-		std::cout << BOLD_MAGENTA_COLOR << "Actual comparisons (deque): " << RESET_COLOR 
-				  << actual_deque << std::endl;
-		if (theoretical_deque > 0) {
-			double ratio_deque = (static_cast<double>(actual_deque) / static_cast<double>(theoretical_deque)) * 100.0;
-			std::cout << BOLD_MAGENTA_COLOR << "Ratio (actual/theoretical): " << RESET_COLOR 
-					  << std::fixed << std::setprecision(2) << ratio_deque << "%" << std::endl;
-		}
-	}
-		catch (const std::exception& e)
-	{
-		// デバッグ用：例外メッセージを表示（エラー発生箇所を特定するため）
-		std::cerr << BOLD_RED_COLOR << e.what() << RESET_COLOR << std::endl;
-		// 要件に従った表示（コメントアウト：デバッグ用に詳細メッセージを表示）
-		// std::cerr << BOLD_RED_COLOR << "Error" << RESET_COLOR << std::endl;
+
+// 整数演算のみで F(n) を計算する（除算を回避）
+// TAOCP p185 式（19）: F(n) = Σ[k=1 to n] ⌊lg(3k/4)⌋ に基づく
+// 各 j (1 ≤ j ≤ n) について ⌊lg(3j/4)⌋ を計算し、それらの総和を求める
+// 式（19）は式（18）: F(n) - F(n-1) = ⌊lg(3n/4)⌋ からテレスコープ和により導かれる
+static size_t calculate_Fn_refined(size_t n) {
+	if (n == 0)./PmergeMe $(shuf -i 1-100000 -n 3000 | tr '\n' ' ')
+RESET_COLOR << std::endl;
 		return (1);
 	}
 }
@@ -145,5 +137,9 @@ static size_t calculate_Fn_refined(size_t n) {
  ./PmergeMe 11 2 17 0 16 8 6 15 10 3 21 1 18 9 14 19 12 5 4 20 13 7
  
 ./PmergeMe $(shuf -i 1-100000 -n 3000 | tr '\n' ' ')
-*/
 
+
+sed 's/ /\n/g' srcs/log > log2
+
+awk 'NR>1 && prev!="" && $0!="" && $0+0 < prev+0 {print "disorder at line", NR":", $0; exit 1} {prev=$0} END {if (NR>0) print "ソートされています"}' log2
+*/

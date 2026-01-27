@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   PmergeMe.cpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
+/*   By: torinoue <torinoue@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/27 18:51:33 by toruinoue        ###   ########.fr       */
+/*   Updated: 2026/01/28 00:32:45 by torinoue         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -562,11 +562,12 @@ std::vector<int> PmergeMe::generateJacobsthalSequenceVector(int n){
 	jacob.push_back(0);
 	jacob.push_back(1);
 	int k = 2;        // 現在のインデックス（J(2)から開始）
-
-	while (k <= n)
+	long next_value = -1;
+	// while (k <= n)
+	while ( next_value  <= n)
 	{
 		// オーバーフローチェック（C++98互換）
-		long next_value = static_cast<long>(jacob[k - 1]) + 2L * static_cast<long>(jacob[k - 2]);
+		next_value = static_cast<long>(jacob[k - 1]) + 2L * static_cast<long>(jacob[k - 2]);
 		if (next_value > static_cast<long>(INT_MAX))
 			break;  // オーバーフローを防ぐ
 		jacob.push_back(static_cast<int>(next_value));
