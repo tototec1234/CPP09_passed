@@ -11,7 +11,6 @@
 /* ************************************************************************** */
 
 #include "includes/BitcoinExchange.hpp"
-#include "includes/AnsiColor.hpp"
 
 int main(int argc, char **argv)
 {

@@ -6,12 +6,16 @@
 /*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/26 19:05:49 by toruinoue        ###   ########.fr       */
+/*   Updated: 2026/01/26 19:13:26 by toruinoue        ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "includes/BitcoinExchange.hpp"
 #include <cctype>
+
+/* ************************************************************************** */
+// Orthodox Canonical Form
+/* ************************************************************************** */
 
 BitcoinExchange::BitcoinExchange(){}
 

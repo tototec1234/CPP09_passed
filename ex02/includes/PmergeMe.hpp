@@ -6,7 +6,7 @@
 /*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/27 04:40:19 by toruinoue        ###   ########.fr       */
+/*   Updated: 2026/01/27 17:25:43 by toruinoue        ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,12 +27,6 @@ struct IntPair{
 	int b_elements;  // pend (b₁, b₂, …): 各ペアの小さい方の要素
 };
 
-// "PmergeMe" = "Pair Merge Me" だとおもう
-// Ford-Johnsonソート（Merge Insertion）の特徴を反映：
-// - Pair: 要素をペアに分割（ペアリング）
-// - Merge: マージ的な操作（実際には挿入が中心だが、マージ的な側面もある）
-// - Me: ソート対象（「私をソートして」という意味）
-// この命名は、アルゴリズムの本質（ペアリング→再帰的ソート→挿入）を端的に表現している。
 class PmergeMe {
 public:
 	PmergeMe();
@@ -64,7 +58,7 @@ public:
 	void printComparisonCount_Vector() const;
 	void printComparisonCount_Deque() const;
 	
-	// ゲッターメソッド（比較回数）
+	// 比較回数のゲッター
 	size_t getComparisonCountVector() const;
 	size_t getComparisonCountDeque() const;
 
@@ -90,7 +84,7 @@ private:
 	
 	// Vector用ヘルパーメソッド（Ford-Johnsonアルゴリズムの各ステップ）
 	std::vector<IntPair> makePairwiseComparisonsVector(std::vector<int>& sequenceVec, int& odd_element, bool& has_odd_element);
-	void sortLargerNumbersByFordJohnsonSortVector(std::vector<IntPair>& int_pairs);
+	void sortLargerNumbersByMergeInsertionVector(std::vector<IntPair>& int_pairs);
 	std::pair<std::vector<int>, std::vector<int> > extractMainChainAndPendingVector(
 		const std::vector<IntPair>& int_pairs, int odd_element, bool has_odd_element);
 	std::vector<size_t> generateJacobsthalInsertionOrderVector(size_t pending_size);
@@ -107,7 +101,7 @@ private:
 	
 	// Deque用ヘルパーメソッド（Ford-Johnsonアルゴリズムの各ステップ）
 	std::deque<IntPair> makePairwiseComparisonsDeque(std::deque<int>& sequenceDeque, int& odd_element, bool& has_odd_element);
-	void sortLargerNumbersByFordJohnsonSortDeque(std::deque<IntPair>& int_pairs);
+	void sortLargerNumbersByMergeInsertionDeque(std::deque<IntPair>& int_pairs);
 	std::pair<std::deque<int>, std::deque<int> > extractMainChainAndPendingDeque(
 		const std::deque<IntPair>& int_pairs, int odd_element, bool has_odd_element);
 	std::deque<size_t> generateJacobsthalInsertionOrderDeque(size_t pending_size);
@@ -136,20 +130,28 @@ void PmergeMe::printContainer(const Container& container) const
 		std::cout << *it << " ";
 }
 
-/* ************************************************************************** */
-// 一般的なマージソートとFord-Johnsonソートの主な違い
-/* ************************************************************************** */
-//
-// ───────────────────────────────────────────────────────────────────────────
-// 項目                      一般的なマージソート              Ford-Johnsonソート
-// ───────────────────────────────────────────────────────────────────────────
-// 再帰の目的                 配列を2分割してソート            ペアの大きい方の要素をソート
-// ───────────────────────────────────────────────────────────────────────────
-// 分割方法                   中央で分割（n/2, n/2）          ペアの大きい方を抽出（n/2個）
-// ───────────────────────────────────────────────────────────────────────────
-// 再帰後の処理               2つのソート済み部分をマージ      ペアを再構築して挿入
-// ───────────────────────────────────────────────────────────────────────────
-// アルゴリズムの本質         分割統治法（Divide & Conquer）   ペアリング→再帰→挿入
-// ───────────────────────────────────────────────────────────────────────────
+// ANSI Color Codes for Console Output
+#define RESET_COLOR     "\033[0m"
+#define RED_COLOR       "\033[31m"
+#define GREEN_COLOR     "\033[32m"
+#define YELLOW_COLOR    "\033[33m"
+#define BLUE_COLOR      "\033[34m"
+#define MAGENTA_COLOR   "\033[35m"
+#define CYAN_COLOR      "\033[36m"
+#define WHITE_COLOR     "\033[37m"
+
+// Background Colors
+#define BG_RED_COLOR    "\033[41m"
+#define BG_GREEN_COLOR  "\033[42m"
+#define BG_YELLOW_COLOR "\033[43m"
+#define BG_BLUE_COLOR   "\033[44m"
+
+// Bold Colors
+#define BOLD_RED_COLOR    "\033[1;31m"
+#define BOLD_GREEN_COLOR  "\033[1;32m"
+#define BOLD_YELLOW_COLOR "\033[1;33m"
+#define BOLD_BLUE_COLOR   "\033[1;34m"
+#define BOLD_MAGENTA_COLOR "\033[1;35m"
+#define BOLD_CYAN_COLOR   "\033[1;36m"
 
 #endif

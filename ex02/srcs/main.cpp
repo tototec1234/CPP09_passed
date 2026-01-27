@@ -11,7 +11,6 @@
 /* ************************************************************************** */
 
 #include "../includes/PmergeMe.hpp"
-#include "../includes/AnsiColor.hpp"
 #include <iostream>
 #include <exception>
 #include <iomanip>
