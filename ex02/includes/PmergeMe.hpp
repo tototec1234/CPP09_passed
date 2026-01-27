@@ -92,8 +92,7 @@ private:
 		std::vector<int>& main_chain,
 		const std::vector<int>& pending_elements,
 		const std::vector<size_t>& insertion_order,
-		std::vector<size_t>& a_positions,
-		const std::vector<IntPair>& int_pairs);
+		std::vector<size_t>& a_positions);
 
 	// Deque用
 	void fordJohnsonSortDeque(std::deque<int>& sequenceDeque);
@@ -109,8 +108,7 @@ private:
 		std::deque<int>& main_chain,
 		const std::deque<int>& pending_elements,
 		const std::deque<size_t>& insertion_order,
-		std::deque<size_t>& a_positions,
-		const std::deque<IntPair>& int_pairs);
+		std::deque<size_t>& a_positions);
 
 	// プライベートメソッド（引数解析関連：コンストラクタでのみ使用）
 	void parseArguments(char **av);

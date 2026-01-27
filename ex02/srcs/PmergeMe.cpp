@@ -117,7 +117,7 @@ void PmergeMe::fordJohnsonSortVector(std::vector<int>& sequenceVec){
 		a_positions.push_back(i + 1);
 
 	std::vector<size_t> insertion_order = generateJacobsthalInsertionOrderVector(pending_elements.size());
-	insertPendingElementsVector(main_chain, pending_elements, insertion_order, a_positions, int_pairs);
+	insertPendingElementsVector(main_chain, pending_elements, insertion_order, a_positions);
 	
 	sequenceVec = main_chain;
 }
@@ -156,7 +156,7 @@ void PmergeMe::fordJohnsonSortDeque(std::deque<int>& sequenceDeque){
 		a_positions.push_back(i + 1);
 
 	std::deque<size_t> insertion_order = generateJacobsthalInsertionOrderDeque(pending_elements.size());
-	insertPendingElementsDeque(main_chain, pending_elements, insertion_order, a_positions, int_pairs);
+	insertPendingElementsDeque(main_chain, pending_elements, insertion_order, a_positions);
 	
 	sequenceDeque = main_chain;
 }
@@ -284,15 +284,19 @@ void PmergeMe::insertPendingElementsVector(
 	std::vector<int>& main_chain,
 	const std::vector<int>& pending_elements,
 	const std::vector<size_t>& insertion_order,
-	std::vector<size_t>& a_positions,
-	const std::vector<IntPair>& int_pairs)
+	std::vector<size_t>& a_positions)
 {
-	(void)int_pairs; // 将来の拡張のために保持（現在は未使用）
 	for (size_t idx = 0; idx < insertion_order.size(); ++idx)
 	{
 		size_t b_index = insertion_order[idx];  // bᵢ のインデックス
 		if (b_index == 0)
 			continue;  // b₁ は既に先頭に挿入済み
+		
+		// 範囲チェック
+		if (b_index >= pending_elements.size())
+			continue;  // 範囲外のインデックスをスキップ
+		if (b_index - 1 >= a_positions.size())
+			continue;  // a_positionsの範囲チェック
 		
 		int value_to_insert = pending_elements[b_index];  // bᵢ の値
 		size_t upper_bound_pos = a_positions[b_index - 1];  // aᵢ の位置（上限）
@@ -449,16 +453,20 @@ void PmergeMe::insertPendingElementsDeque(
 	std::deque<int>& main_chain,
 	const std::deque<int>& pending_elements,
 	const std::deque<size_t>& insertion_order,
-	std::deque<size_t>& a_positions,
-	const std::deque<IntPair>& int_pairs)
+	std::deque<size_t>& a_positions)
 {
-	(void)int_pairs; // 将来の拡張のために保持（現在は未使用）
 	for (size_t idx = 0; idx < insertion_order.size(); ++idx)
 	{
 		size_t b_index = insertion_order[idx];  // bᵢ のインデックス
 		
 		if (b_index == 0)
 			continue;  // b₁ は既に先頭に挿入済み
+		
+		// 範囲チェック
+		if (b_index >= pending_elements.size())
+			continue;  // 範囲外のインデックスをスキップ
+		if (b_index - 1 >= a_positions.size())
+			continue;  // a_positionsの範囲チェック
 		
 		int value_to_insert = pending_elements[b_index];  // bᵢ の値
 		size_t upper_bound_pos = a_positions[b_index - 1];  // aᵢ の位置（上限）
@@ -533,6 +541,7 @@ std::vector<int> PmergeMe::generateJacobsthalSequenceVector(int n){
 		return (jacob);
 	}
 	if (n == 1){
+		jacob.push_back(0);
 		jacob.push_back(1);
 		return (jacob);
 	}
@@ -543,22 +552,26 @@ std::vector<int> PmergeMe::generateJacobsthalSequenceVector(int n){
 	// また、数学的に2^k - (-1)^kは常に3の倍数であるため、3で除算しても誤差は発生しない
 	// ただし、kが非常に大きい場合（通常のFord-Johnsonアルゴリズムの範囲外）では
 	// std::powの精度限界に達する可能性がある
-	for (int k = 0; k <= n; k++)
-	{
-		jacob.push_back( (std::pow(2, k) - std::pow(-1, k)) / 3);
-	}
+	// for (int k = 0; k <= n; k++)
+	// {
+	// 	jacob.push_back( (std::pow(2, k) - std::pow(-1, k)) / 3);
+	// }
 	
 	// 漸化式による実装：J(n) = J(n-1) + 2J(n-2)
-	// 上記の一般項による実装と数学的に等価
-	// jacob.push_back(0);
-	// jacob.push_back(1);
-	// int k = 2;        // 現在のインデックス（J(2)から開始）
+	// より安全で正確な実装（オーバーフローや精度の問題を回避）
+	jacob.push_back(0);
+	jacob.push_back(1);
+	int k = 2;        // 現在のインデックス（J(2)から開始）
 
-	// while (k <= n)
-	// {
-	// 	jacob.push_back(jacob[k - 1] + 2 * jacob[k - 2]);
-	// 	++k;
-	// }
+	while (k <= n)
+	{
+		// オーバーフローチェック（C++98互換）
+		long next_value = static_cast<long>(jacob[k - 1]) + 2L * static_cast<long>(jacob[k - 2]);
+		if (next_value > static_cast<long>(INT_MAX))
+			break;  // オーバーフローを防ぐ
+		jacob.push_back(static_cast<int>(next_value));
+		++k;
+	}
 	return (jacob);
 }
 
