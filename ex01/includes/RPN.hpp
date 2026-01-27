@@ -67,6 +67,16 @@ class RPN
 		 */
 		int applyOperator(int rightOperand, int leftOperand, char op);
 
+		/**
+		 * @brief Visualize stack contents with color codes (for debugging)
+		 * @param context Optional context string to display (e.g., "After push", "Before pop")
+		 * 
+		 * This method prints the current stack state in a visual format.
+		 * Stack is displayed from bottom to top (as it appears in memory).
+		 * Can be enabled/disabled via comments in evaluateExpression.
+		 */
+		void printStack(const std::string& context = "") const;
+
 	public:
 		RPN();
 		RPN(const RPN& copy);

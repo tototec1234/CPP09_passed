@@ -85,6 +85,67 @@ int RPN::applyOperator(int rightOperand, int leftOperand, char op)
 		return (leftOperand * rightOperand);
 }
 
+/**
+ * @brief Visualize stack contents with color codes (for debugging)
+ * 
+ * Displays the stack from bottom to top with visual formatting.
+ * Uses color codes defined in RPN.hpp for better readability.
+ */
+void RPN::printStack(const std::string& context) const
+{
+	if (this->_stack.empty())
+	{
+		std::cout << CYAN_COLOR << "[Stack] " << RESET_COLOR;
+		if (!context.empty())
+			std::cout << YELLOW_COLOR << context << ": " << RESET_COLOR;
+		std::cout << BOLD_RED_COLOR << "(empty)" << RESET_COLOR << std::endl;
+		return;
+	}
+
+	// Create a temporary stack to reverse the order for display
+	std::stack<int, std::list<int> > tempStack = this->_stack;
+	std::list<int> displayList;
+
+	// Copy stack to list (bottom to top order)
+	while (!tempStack.empty())
+	{
+		displayList.push_front(tempStack.top());
+		tempStack.pop();
+	}
+
+	// Display header
+	std::cout << CYAN_COLOR << "[Stack] " << RESET_COLOR;
+	if (!context.empty())
+		std::cout << YELLOW_COLOR << context << ": " << RESET_COLOR;
+	std::cout << GREEN_COLOR << "[" << RESET_COLOR;
+
+	// Display stack contents
+	std::list<int>::const_iterator it = displayList.begin();
+	std::list<int>::const_iterator end = displayList.end();
+	
+	if (it != end)
+	{
+		// First element (bottom of stack)
+		std::cout << BOLD_BLUE_COLOR << *it << RESET_COLOR;
+		++it;
+		
+		// Remaining elements
+		for (; it != end; ++it)
+		{
+			std::cout << GREEN_COLOR << ", " << RESET_COLOR;
+			std::cout << BOLD_BLUE_COLOR << *it << RESET_COLOR;
+		}
+	}
+
+	// Display top indicator
+	std::cout << GREEN_COLOR << "] " << RESET_COLOR;
+	std::cout << MAGENTA_COLOR << "(top: " << RESET_COLOR;
+	std::cout << BOLD_YELLOW_COLOR << this->_stack.top() << RESET_COLOR;
+	std::cout << MAGENTA_COLOR << ", size: " << RESET_COLOR;
+	std::cout << BOLD_YELLOW_COLOR << this->_stack.size() << RESET_COLOR;
+	std::cout << MAGENTA_COLOR << ")" << RESET_COLOR << std::endl;
+}
+
 /* ************************************************************************** */
 // Public Member Functions
 /* ************************************************************************** */
@@ -135,6 +196,7 @@ void RPN::evaluateExpression(const std::string& exp)
 				exit(EXIT_FAILURE);
 			}
 			this->_stack.push(num);
+			// this->printStack("After push " + std::string(1, exp[i]));  // Uncomment to visualize
 		}
 		// Process operator: pop two operands, calculate, push result
 		else if (isOperator(exp[i]))
@@ -144,12 +206,16 @@ void RPN::evaluateExpression(const std::string& exp)
 				std::cerr << "Error" << std::endl;
 				exit(EXIT_FAILURE);
 			}
+			// this->printStack("Before operator " + std::string(1, exp[i]));  // Uncomment to visualize
 			int rightOperand = this->_stack.top();  // First popped (right operand)
 			this->_stack.pop();
 			int leftOperand = this->_stack.top();   // Second popped (left operand)
 			this->_stack.pop();
+			// std::cout << CYAN_COLOR << "  → Popped: " << RESET_COLOR << BOLD_YELLOW_COLOR << leftOperand << RESET_COLOR << " " << BOLD_RED_COLOR << exp[i] << RESET_COLOR << " " << BOLD_YELLOW_COLOR << rightOperand << RESET_COLOR << std::endl;  // Uncomment to visualize
 			res = applyOperator(rightOperand, leftOperand, exp[i]);
+			// std::cout << CYAN_COLOR << "  → Result: " << RESET_COLOR << BOLD_GREEN_COLOR << res << RESET_COLOR << std::endl;  // Uncomment to visualize
 			this->_stack.push(res);
+			// this->printStack("After operator " + std::string(1, exp[i]));  // Uncomment to visualize
 		}
 		// Invalid token
 		else
@@ -166,6 +232,8 @@ void RPN::evaluateExpression(const std::string& exp)
 		std::cerr << "Error" << std::endl;
 		exit(EXIT_FAILURE);
 	}
+
+	// this->printStack("Final result");  // Uncomment to visualize
 
 	// Print the final result
 	std::cout << this->_stack.top() << std::endl;
