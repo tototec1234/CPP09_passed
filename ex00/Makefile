@@ -1,35 +1,37 @@
 NAME = btc
+
 CXX = c++
-CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -pedantic -MMD -MP -I.
+CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -pedantic -MMD -MP -Iincludes
 
-SRCS = srcs/main.cpp \
-	srcs/BitcoinExchange.cpp
+SRCDIR = srcs
+OBJDIR = objs
+INCDIR = includes
 
-OBJS = $(SRCS:srcs/%.cpp=%.o)
-DEPS = $(SRCS:srcs/%.cpp=%.d)
+SRCS = $(SRCDIR)/main.cpp \
+	$(SRCDIR)/BitcoinExchange.cpp
+
+OBJS = $(SRCS:$(SRCDIR)/%.cpp=$(OBJDIR)/%.o)
+DEPS = $(SRCS:$(SRCDIR)/%.cpp=$(OBJDIR)/%.d)
 
 all: $(NAME)
 
 $(NAME): $(OBJS)
 	$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
 
-%.o: srcs/%.cpp
+$(OBJDIR)/%.o: $(SRCDIR)/%.cpp | $(OBJDIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(OBJDIR):
+	mkdir -p $(OBJDIR)
 
 -include $(DEPS)
 
 clean:
-	rm -f $(OBJS) $(DEPS)
+	rm -rf $(OBJDIR)
 
 fclean: clean
 	rm -f $(NAME)
 
 re: fclean all
 
-test: re
-	@echo "Running tests..."
-	./$(NAME)
-	$(MAKE) fclean
-
-.PHONY: all clean fclean re test
-
+.PHONY: all clean fclean re

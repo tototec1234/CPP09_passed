@@ -34,9 +34,4 @@ fclean: clean
 
 re: fclean all
 
-test: re
-	@echo "Running tests..."
-	./$(NAME)
-	$(MAKE) fclean
-
-.PHONY: all clean fclean re test
+.PHONY: all clean fclean re
