@@ -6,7 +6,7 @@
 /*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/27 17:25:40 by toruinoue        ###   ########.fr       */
+/*   Updated: 2026/01/27 18:51:33 by toruinoue        ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -222,7 +222,7 @@ void PmergeMe::sortLargerNumbersByMergeInsertionVector(std::vector<IntPair>& int
 }
 
 // main chain (a₁, a₂, …) と pend (b₁, b₂, …) の形成（TAOCP準拠）
-std::pair<std::vector<int>, std::vector<int> > PmergeMe::buildMainChainAndPendingVector(
+std::pair<std::vector<int>, std::vector<int> > PmergeMe::extractMainChainAndPendingVector(
 	const std::vector<IntPair>& int_pairs, int odd_element, bool has_odd_element)
 {
 	std::vector<int> main_chain;  // main chain (a₁, a₂, …)
