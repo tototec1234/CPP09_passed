@@ -6,7 +6,7 @@
 /*   By: torinoue <torinoue@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/28 00:32:45 by torinoue         ###   ########.fr       */
+/*   Updated: 2026/01/28 01:43:22 by torinoue         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -552,11 +552,15 @@ std::vector<int> PmergeMe::generateJacobsthalSequenceVector(int n){
 	// また、数学的に2^k - (-1)^kは常に3の倍数であるため、3で除算しても誤差は発生しない
 	// ただし、kが非常に大きい場合（通常のFord-Johnsonアルゴリズムの範囲外）では
 	// std::powの精度限界に達する可能性がある
-	// for (int k = 0; k <= n; k++)
-	// {
-	// 	jacob.push_back( (std::pow(2, k) - std::pow(-1, k)) / 3);
-	// }
-	
+	/*
+	long next_value = -1;
+	for (int k = 0; next_value <= n; k++)
+	{
+		next_value = (std::pow(2, k) - std::pow(-1, k)) / 3;
+		jacob.push_back(next_value);
+	}
+		*/
+
 	// 漸化式による実装：J(n) = J(n-1) + 2J(n-2)
 	// より安全で正確な実装（オーバーフローや精度の問題を回避）
 	jacob.push_back(0);
@@ -566,13 +570,13 @@ std::vector<int> PmergeMe::generateJacobsthalSequenceVector(int n){
 	// while (k <= n)
 	while ( next_value  <= n)
 	{
-		// オーバーフローチェック（C++98互換）
 		next_value = static_cast<long>(jacob[k - 1]) + 2L * static_cast<long>(jacob[k - 2]);
 		if (next_value > static_cast<long>(INT_MAX))
 			break;  // オーバーフローを防ぐ
 		jacob.push_back(static_cast<int>(next_value));
 		++k;
 	}
+
 	return (jacob);
 }
 
