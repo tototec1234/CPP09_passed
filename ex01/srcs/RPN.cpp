@@ -32,6 +32,99 @@ RPN& RPN::operator=(const RPN& rhs)
 RPN::~RPN(){}
 
 /* ************************************************************************** */
+// Public Member Functions
+/* ************************************************************************** */
+
+/**
+ * @brief Evaluate Reverse Polish Notation expression
+ * 
+ * Algorithm:
+ * 1. Iterate through each character in the expression
+ * 2. Skip whitespace characters
+ * 3. If digit: push to stack (only single digits 0-9 are allowed)
+ * 4. If operator: pop two operands, perform operation, push result
+ * 5. After processing, stack must contain exactly one value (the result)
+ * 
+ * Error conditions:
+ * - Invalid token (not digit, operator, or whitespace)
+ * - Insufficient operands for operator (stack size < 2)
+ * - Division by zero (handled in calcOperation)
+ * - Final stack size != 1 (too many or too few operands)
+ * 
+ * @param exp Expression string to evaluate
+ */
+void RPN::evaluateExpression(const std::string& exp)
+{
+	size_t i = 0;
+	size_t exp_len;
+	int res;
+
+	exp_len = exp.length();
+	while (i < exp_len)
+	{
+		// Skip whitespace characters
+		while (i < exp_len && isspace(exp[i]))
+			i++;
+		
+		// すべての文字を処理した場合は終了
+		if (i >= exp_len)
+			break;
+
+		// Process digit: push to stack (only single digits 0-9 allowed)
+		if (isDigit(exp[i]))
+		{
+			char tmp[2] = {exp[i], '\0'};
+			int num = atoi(tmp);
+			if (num >= 10)
+			{
+				std::cerr << "Error" << std::endl;
+				exit(EXIT_FAILURE);
+			}
+			this->_stack.push(num);
+			// this->printStack("After push " + std::string(1, exp[i]));  // Uncomment to visualize
+		}
+		// Process operator: pop two operands, calculate, push result
+		else if (isOperator(exp[i]))
+		{
+			if (this->_stack.size() < 2)
+			{
+				std::cerr << "Error" << std::endl;
+				exit(EXIT_FAILURE);
+			}
+			// this->printStack("Before operator " + std::string(1, exp[i]));  // Uncomment to visualize
+			int rightOperand = this->_stack.top();  // First popped (right operand)
+			this->_stack.pop();
+			int leftOperand = this->_stack.top();   // Second popped (left operand)
+			this->_stack.pop();
+			// std::cout << CYAN_COLOR << "  → Popped: " << RESET_COLOR << BOLD_YELLOW_COLOR << leftOperand << RESET_COLOR << " " << BOLD_RED_COLOR << exp[i] << RESET_COLOR << " " << BOLD_YELLOW_COLOR << rightOperand << RESET_COLOR << std::endl;  // Uncomment to visualize
+			res = applyOperator(rightOperand, leftOperand, exp[i]);
+			// std::cout << CYAN_COLOR << "  → Result: " << RESET_COLOR << BOLD_GREEN_COLOR << res << RESET_COLOR << std::endl;  // Uncomment to visualize
+			this->_stack.push(res);
+			// this->printStack("After operator " + std::string(1, exp[i]));  // Uncomment to visualize
+		}
+		// Invalid token
+		else
+		{
+			std::cerr << "Error" << std::endl;
+			exit(EXIT_FAILURE);
+		}
+		i++;
+	}
+
+	// Final validation: stack must contain exactly one value (the result)
+	if (this->_stack.size() != 1)
+	{
+		std::cerr << "Error" << std::endl;
+		exit(EXIT_FAILURE);
+	}
+
+	// this->printStack("Final result");  // Uncomment to visualize
+
+	// Print the final result
+	std::cout << this->_stack.top() << std::endl;
+}
+
+/* ************************************************************************** */
 // Private Member Functions
 /* ************************************************************************** */
 
@@ -144,97 +237,4 @@ void RPN::printStack(const std::string& context) const
 	std::cout << MAGENTA_COLOR << ", size: " << RESET_COLOR;
 	std::cout << BOLD_YELLOW_COLOR << this->_stack.size() << RESET_COLOR;
 	std::cout << MAGENTA_COLOR << ")" << RESET_COLOR << std::endl;
-}
-
-/* ************************************************************************** */
-// Public Member Functions
-/* ************************************************************************** */
-
-/**
- * @brief Evaluate Reverse Polish Notation expression
- * 
- * Algorithm:
- * 1. Iterate through each character in the expression
- * 2. Skip whitespace characters
- * 3. If digit: push to stack (only single digits 0-9 are allowed)
- * 4. If operator: pop two operands, perform operation, push result
- * 5. After processing, stack must contain exactly one value (the result)
- * 
- * Error conditions:
- * - Invalid token (not digit, operator, or whitespace)
- * - Insufficient operands for operator (stack size < 2)
- * - Division by zero (handled in calcOperation)
- * - Final stack size != 1 (too many or too few operands)
- * 
- * @param exp Expression string to evaluate
- */
-void RPN::evaluateExpression(const std::string& exp)
-{
-	size_t i = 0;
-	size_t exp_len;
-	int res;
-
-	exp_len = exp.length();
-	while (i < exp_len)
-	{
-		// Skip whitespace characters
-		while (i < exp_len && isspace(exp[i]))
-			i++;
-		
-		// すべての文字を処理した場合は終了
-		if (i >= exp_len)
-			break;
-
-		// Process digit: push to stack (only single digits 0-9 allowed)
-		if (isDigit(exp[i]))
-		{
-			char tmp[2] = {exp[i], '\0'};
-			int num = atoi(tmp);
-			if (num >= 10)
-			{
-				std::cerr << "Error" << std::endl;
-				exit(EXIT_FAILURE);
-			}
-			this->_stack.push(num);
-			// this->printStack("After push " + std::string(1, exp[i]));  // Uncomment to visualize
-		}
-		// Process operator: pop two operands, calculate, push result
-		else if (isOperator(exp[i]))
-		{
-			if (this->_stack.size() < 2)
-			{
-				std::cerr << "Error" << std::endl;
-				exit(EXIT_FAILURE);
-			}
-			// this->printStack("Before operator " + std::string(1, exp[i]));  // Uncomment to visualize
-			int rightOperand = this->_stack.top();  // First popped (right operand)
-			this->_stack.pop();
-			int leftOperand = this->_stack.top();   // Second popped (left operand)
-			this->_stack.pop();
-			// std::cout << CYAN_COLOR << "  → Popped: " << RESET_COLOR << BOLD_YELLOW_COLOR << leftOperand << RESET_COLOR << " " << BOLD_RED_COLOR << exp[i] << RESET_COLOR << " " << BOLD_YELLOW_COLOR << rightOperand << RESET_COLOR << std::endl;  // Uncomment to visualize
-			res = applyOperator(rightOperand, leftOperand, exp[i]);
-			// std::cout << CYAN_COLOR << "  → Result: " << RESET_COLOR << BOLD_GREEN_COLOR << res << RESET_COLOR << std::endl;  // Uncomment to visualize
-			this->_stack.push(res);
-			// this->printStack("After operator " + std::string(1, exp[i]));  // Uncomment to visualize
-		}
-		// Invalid token
-		else
-		{
-			std::cerr << "Error" << std::endl;
-			exit(EXIT_FAILURE);
-		}
-		i++;
-	}
-
-	// Final validation: stack must contain exactly one value (the result)
-	if (this->_stack.size() != 1)
-	{
-		std::cerr << "Error" << std::endl;
-		exit(EXIT_FAILURE);
-	}
-
-	// this->printStack("Final result");  // Uncomment to visualize
-
-	// Print the final result
-	std::cout << this->_stack.top() << std::endl;
 }
