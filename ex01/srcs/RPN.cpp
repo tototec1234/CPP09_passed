@@ -6,10 +6,9 @@
 /*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/27 18:28:36 by toruinoue        ###   ########.fr       */
+/*   Updated: 2026/01/27 19:13:13 by toruinoue        ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-
 
 #include "../includes/RPN.hpp"
 
@@ -21,12 +20,12 @@ RPN::RPN(){}
 
 RPN::RPN(const RPN& src)
 {
-	this->stack = src.stack;
+	this->_stack = src._stack;
 }
 
 RPN& RPN::operator=(const RPN& rhs)
 {
-	this->stack = rhs.stack;
+	this->_stack = rhs._stack;
 	return (*this);
 }
 
@@ -60,29 +59,30 @@ bool RPN::isOperator(char c)
  * @brief Perform arithmetic operation
  * 
  * @note In RPN, operands are popped in reverse order:
- *       - First popped value is 'a' (right operand)
- *       - Second popped value is 'b' (left operand)
- *       - Operation: b op a (e.g., for "3 4 +", we compute 3 + 4, not 4 + 3)
+ *       - First popped value is rightOperand (right operand)
+ *       - Second popped value is leftOperand (left operand)
+ *       - Operation: leftOperand op rightOperand
+ *         (e.g., for "3 4 +", we compute 3 + 4, not 4 + 3)
  * 
  * @note Division by zero is handled by printing "Error" and exiting
  */
-int RPN::calcOperation(int a, int b, char op)
+int RPN::applyOperator(int rightOperand, int leftOperand, char op)
 {
 	if (op == '+')
-		return (b+a);
+		return (leftOperand + rightOperand);
 	else if (op == '-')
-		return (b-a);
+		return (leftOperand - rightOperand);
 	else if (op == '/')
 	{
-		if (a == 0)
+		if (rightOperand == 0)
 		{
 			std::cerr << "Error" << std::endl;
 			exit(EXIT_FAILURE);
 		}
-		return (b/a);
+		return (leftOperand / rightOperand);
 	}
 	else
-		return (b*a);
+		return (leftOperand * rightOperand);
 }
 
 /* ************************************************************************** */
@@ -107,7 +107,7 @@ int RPN::calcOperation(int a, int b, char op)
  * 
  * @param exp Expression string to evaluate
  */
-void RPN::expEval(std::string exp)
+void RPN::evaluateExpression(const std::string& exp)
 {
 	size_t i = 0;
 	size_t exp_len;
@@ -130,22 +130,22 @@ void RPN::expEval(std::string exp)
 				std::cerr << "Error" << std::endl;
 				exit(EXIT_FAILURE);
 			}
-			this->stack.push(num);
+			this->_stack.push(num);
 		}
 		// Process operator: pop two operands, calculate, push result
 		else if (isOperator(exp[i]))
 		{
-			if (this->stack.size() < 2)
+			if (this->_stack.size() < 2)
 			{
 				std::cerr << "Error" << std::endl;
 				exit(EXIT_FAILURE);
 			}
-			int a = this->stack.top();  // First popped (right operand)
-			this->stack.pop();
-			int b = this->stack.top();  // Second popped (left operand)
-			this->stack.pop();
-			res = calcOperation(a, b, exp[i]);
-			this->stack.push(res);
+			int rightOperand = this->_stack.top();  // First popped (right operand)
+			this->_stack.pop();
+			int leftOperand = this->_stack.top();   // Second popped (left operand)
+			this->_stack.pop();
+			res = applyOperator(rightOperand, leftOperand, exp[i]);
+			this->_stack.push(res);
 		}
 		// Invalid token
 		else
@@ -157,12 +157,12 @@ void RPN::expEval(std::string exp)
 	}
 
 	// Final validation: stack must contain exactly one value (the result)
-	if (this->stack.size() != 1)
+	if (this->_stack.size() != 1)
 	{
 		std::cerr << "Error" << std::endl;
 		exit(EXIT_FAILURE);
 	}
 
 	// Print the final result
-	std::cout << this->stack.top() << std::endl;
+	std::cout << this->_stack.top() << std::endl;
 }

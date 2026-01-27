@@ -6,11 +6,9 @@
 /*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 19:48:18 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/27 18:34:09 by toruinoue        ###   ########.fr       */
+/*   Updated: 2026/01/27 19:12:56 by toruinoue        ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
-
-
 
 #ifndef RPN_HPP
 # define RPN_HPP
@@ -43,31 +41,31 @@ class RPN
 		 * std::list<int> を内部コンテナとして使用するスタック
 		 * 逆ポーランド記法の評価中の中間結果を保持する
 		 */
-		std::stack<int, std::list<int> > stack;
+		std::stack<int, std::list<int> > _stack;
 
 		/**
 		 * @brief Check if character is a digit (0-9)
 		 * @param c Character to check
 		 * @return true if digit, false otherwise
 		 */
-		bool isDigit(char c);
+		static bool isDigit(char c);
 
 		/**
 		 * @brief Check if character is a valid operator (+, -, *, /)
 		 * @param c Character to check
 		 * @return true if operator, false otherwise
 		 */
-		bool isOperator(char c);
+		static bool isOperator(char c);
 
 		/**
 		 * @brief Perform arithmetic operation
-		 * @param a First operand (popped first from stack)
-		 * @param b Second operand (popped second from stack)
+		 * @param rightOperand First operand popped from stack (right-hand side)
+		 * @param leftOperand Second operand popped from stack (left-hand side)
 		 * @param op Operator character
 		 * @return Result of operation
 		 * @note Division by zero is handled with error message and exit
 		 */
-		int calcOperation(int a, int b, char op);
+		int applyOperator(int rightOperand, int leftOperand, char op);
 
 	public:
 		RPN();
@@ -83,7 +81,7 @@ class RPN
 		 * Handles errors (invalid tokens, insufficient operands, division by zero)
 		 * by printing "Error" and exiting with EXIT_FAILURE.
 		 */
-		void expEval(std::string exp);
+		void evaluateExpression(const std::string& exp);
 };
 
 // ANSI Color Codes for Console Output
