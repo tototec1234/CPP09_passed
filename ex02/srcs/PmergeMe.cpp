@@ -6,7 +6,7 @@
 /*   By: toruinoue <toruinoue@student.42.fr>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/01/03 22:00:00 by torinoue          #+#    #+#             */
-/*   Updated: 2026/01/27 13:11:08 by toruinoue        ###   ########.fr       */
+/*   Updated: 2026/01/27 13:28:14 by toruinoue        ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,6 +84,39 @@ void PmergeMe::fordJohnsonSortVector(std::vector<int>& sequenceVec){
 	以下、TAOCP の　	p185   日本語版p176　で実装（TAOCP Vol 3, Section 5.3.1準拠）
 	 https://seriouscomputerist.atariverse.com/media/pdf/book/Art%20of%20Computer%20Programming%20-%20Volume%203%20(Sorting%20&%20Searching).pdf
 	*/
+	
+	/* TAOCP p185 式（14）と式（15）について
+	 * 
+	 * 【式（14）】F(n) = ⌊n/2⌋ + F(⌊n/2⌋) + G(⌈n/2⌉)
+	 * 
+	 * F(n): n個の要素をmerge insertionでソートするのに必要な比較回数
+	 * 
+	 * 右辺の各項の意味：
+	 * - ⌊n/2⌋: ステップ1（ペアリング）での比較回数
+	 *            n個の要素を⌊n/2⌋個のペアに分割し、各ペア内で1回の比較を行う
+	 * 
+	 * - F(⌊n/2⌋): ステップ2（大きい方の要素を再帰的にソート）での比較回数
+	 *               各ペアの大きい方の要素（⌊n/2⌋個）を再帰的にmerge insertionでソート
+	 * 
+	 * - G(⌈n/2⌉): ステップ3（pending elementsの挿入）での比較回数
+	 *               各ペアの小さい方の要素（⌈n/2⌉個）をmain chainに挿入する際の比較回数
+	 * 
+	 * 【式（15）】G(m) = km - (t₀ + t₁ + ... + tₖ₋₁)
+	 * 
+	 * G(m): m個のpending elementsを挿入するのに必要な比較回数
+	 * 
+	 * パラメータの意味：
+	 * - m: 挿入するpending elementsの個数（通常は⌈n/2⌉）
+	 * - k: tₖ₋₁ ≤ m ≤ tₖ を満たす整数k
+	 *      （tⱼはJacobsthal数列: t₀=0, t₁=1, t₂=3, t₃=5, t₄=11, ...）
+	 * 
+	 * 式の導出：
+	 * - 各pending element bⱼを挿入する際、対応するaⱼの位置を上限として二分探索を行う
+	 * - Jacobsthal順（t₁, t₂, t₃, ...の順）で挿入することで、比較回数を最小化
+	 * - 部分和を計算することで、総比較回数が km - (t₀ + t₁ + ... + tₖ₋₁) と表される
+	 * 
+	 * これらの式により、merge insertionの比較回数の理論的上限が求められる。
+	 */
 		
 	/* ステップ1: ペアリングとペア内ソート
 	i) Make pairwise comparisons of  ⌊n/2⌋  disjoint  pairs of elements.
@@ -335,6 +368,39 @@ size_t PmergeMe::binarySearchInsertionPointVector(const std::vector<int>& sequen
 void PmergeMe::fordJohnsonSortDeque(std::deque<int>& sequenceDeque){
 	if (sequenceDeque.size() < 2)
 		return;
+
+	/* TAOCP p185 式（14）と式（15）について
+	 * 
+	 * 【式（14）】F(n) = ⌊n/2⌋ + F(⌊n/2⌋) + G(⌈n/2⌉)
+	 * 
+	 * F(n): n個の要素をmerge insertionでソートするのに必要な比較回数
+	 * 
+	 * 右辺の各項の意味：
+	 * - ⌊n/2⌋: ステップ1（ペアリング）での比較回数
+	 *            n個の要素を⌊n/2⌋個のペアに分割し、各ペア内で1回の比較を行う
+	 * 
+	 * - F(⌊n/2⌋): ステップ2（大きい方の要素を再帰的にソート）での比較回数
+	 *               各ペアの大きい方の要素（⌊n/2⌋個）を再帰的にmerge insertionでソート
+	 * 
+	 * - G(⌈n/2⌉): ステップ3（pending elementsの挿入）での比較回数
+	 *               各ペアの小さい方の要素（⌈n/2⌉個）をmain chainに挿入する際の比較回数
+	 * 
+	 * 【式（15）】G(m) = km - (t₀ + t₁ + ... + tₖ₋₁)
+	 * 
+	 * G(m): m個のpending elementsを挿入するのに必要な比較回数
+	 * 
+	 * パラメータの意味：
+	 * - m: 挿入するpending elementsの個数（通常は⌈n/2⌉）
+	 * - k: tₖ₋₁ ≤ m ≤ tₖ を満たす整数k
+	 *      （tⱼはJacobsthal数列: t₀=0, t₁=1, t₂=3, t₃=5, t₄=11, ...）
+	 * 
+	 * 式の導出：
+	 * - 各pending element bⱼを挿入する際、対応するaⱼの位置を上限として二分探索を行う
+	 * - Jacobsthal順（t₁, t₂, t₃, ...の順）で挿入することで、比較回数を最小化
+	 * - 部分和を計算することで、総比較回数が km - (t₀ + t₁ + ... + tₖ₋₁) と表される
+	 * 
+	 * これらの式により、merge insertionの比較回数の理論的上限が求められる。
+	 */
 
 	// ステップ1: ペアリングとペア内ソート
 	int odd_element = -1;
@@ -620,11 +686,10 @@ std::vector<int> PmergeMe::generateJacobsthalSequenceVector(int n){
 		jacob.push_back(1);
 		return (jacob);
 	}
-										// and 
+										// and we find that 
 	// tₖ = 2ᵏ - tₖ₋₁ = 2ᵏ - 2ᵏ⁻¹ + tₖ₋₂ = ... = 2ᵏ - 2ᵏ⁻¹ + ... + (-1)ᵏ2⁰
-	// tₖ = 2ᵏ - tₖ₋₁ = 2ᵏ - 2ᵏ⁻¹ + tₖ₋₂ = ... = 2ᵏ - 2ᵏ⁻¹ + ... + (-1)ᵏ2⁰
-										
-
+	// 									= (2ᵏ⁺¹ + (-1)ᵏ)/3										
+	//										by summing a geometric series.
 							
 	// 一般項による実装：J(k) = (2^k - (-1)^k) / 3
 	// J(2)からJ(n)までを生成
@@ -705,6 +770,14 @@ void PmergeMe::printComparisonCount_Vector() const{
 
 void PmergeMe::printComparisonCount_Deque() const{
 	std::cout << "Number of comparisons (deque) : " << _comparisonCountDeque << std::endl;
+}
+
+size_t PmergeMe::getComparisonCountVector() const{
+	return (_comparisonCountVector);
+}
+
+size_t PmergeMe::getComparisonCountDeque() const{
+	return (_comparisonCountDeque);
 }
 
 /* *********** Argument Parsing (Private Methods) **************************** */
@@ -804,4 +877,4 @@ Math Symbols Copy and Paste
 
 
 
-/
+*/

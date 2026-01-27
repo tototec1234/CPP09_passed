@@ -63,6 +63,10 @@ public:
 	void printTime_Deque() const;
 	void printComparisonCount_Vector() const;
 	void printComparisonCount_Deque() const;
+	
+	// ゲッターメソッド（比較回数）
+	size_t getComparisonCountVector() const;
+	size_t getComparisonCountDeque() const;
 
 private:
 	// メンバー変数
