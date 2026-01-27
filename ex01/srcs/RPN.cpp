@@ -117,8 +117,12 @@ void RPN::evaluateExpression(const std::string& exp)
 	while (i < exp_len)
 	{
 		// Skip whitespace characters
-		while (isspace(exp[i]))
+		while (i < exp_len && isspace(exp[i]))
 			i++;
+		
+		// すべての文字を処理した場合は終了
+		if (i >= exp_len)
+			break;
 
 		// Process digit: push to stack (only single digits 0-9 allowed)
 		if (isDigit(exp[i]))
