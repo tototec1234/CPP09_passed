@@ -110,9 +110,10 @@ bool BitcoinExchange::isValidDate(const std::string& date) const {
 	if (date.length() != 10)
 		return (false);
 	for (int i = 0; i < 10; i++)	{
-		if ((i == 4 || i == 7) && date[i] != '-')
-			return (false);
-		else	{
+		if (i == 4 || i == 7) {
+			if (date[i] != '-')
+				return (false);
+		} else {
 			if (!std::isdigit(static_cast<unsigned char>(date[i])))
 				return (false);
 		}
