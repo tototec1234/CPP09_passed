@@ -12,6 +12,7 @@
 
 #include "../includes/BitcoinExchange.hpp"
 #include <cctype>
+// #include <iomanip>  // 15桁精度表示用（レビュー時にコメントアウトを外す）
 
 /* ************************************************************************** */
 // Orthodox Canonical Form
@@ -158,15 +159,36 @@ void BitcoinExchange::lookupAndPrint(const std::string& date, double value) cons
 	
 	if (exact_match != this->_coinsData.end())	{
 		std::cout << date << " => " << value << " = " << (value * exact_match->second) << std::endl;
+		// 15桁精度表示用（レビュー時にコメントアウトを外す）
+		// std::ios_base::fmtflags old_flags = std::cout.flags();
+		// std::streamsize old_precision = std::cout.precision();
+		// std::cout << std::fixed << std::setprecision(15);
+		// std::cout << date << " => " << value << " = " << (value * exact_match->second) << std::endl;
+		// std::cout.flags(old_flags);
+		// std::cout.precision(old_precision);
 		return;
 	}
 
 	std::map<std::string, double>::const_iterator it = this->_coinsData.lower_bound(date);
 	if (it == this->_coinsData.begin())	{
 		std::cout << date << " => " << value << " = " << (value * it->second) << std::endl;
+		// 15桁精度表示用（レビュー時にコメントアウトを外す）
+		// std::ios_base::fmtflags old_flags = std::cout.flags();
+		// std::streamsize old_precision = std::cout.precision();
+		// std::cout << std::fixed << std::setprecision(15);
+		// std::cout << date << " => " << value << " = " << (value * it->second) << std::endl;
+		// std::cout.flags(old_flags);
+		// std::cout.precision(old_precision);
 	} else {
 		--it;
 		std::cout << date << " => " << value << " = " << (value * it->second) << std::endl;
+		// 15桁精度表示用（レビュー時にコメントアウトを外す）
+		// std::ios_base::fmtflags old_flags = std::cout.flags();
+		// std::streamsize old_precision = std::cout.precision();
+		// std::cout << std::fixed << std::setprecision(15);
+		// std::cout << date << " => " << value << " = " << (value * it->second) << std::endl;
+		// std::cout.flags(old_flags);
+		// std::cout.precision(old_precision);
 	}
 }
 
